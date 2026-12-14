@@ -180,7 +180,7 @@ const nav=s=>'https://map.naver.com/p/search/'+encodeURIComponent(s.q||s.n);
 const chip=c=>{const[b,f]=CAT[c]||['#eef0f2','#44515b'];return `<span class="chip" style="background:${b};color:${f}">${esc(c)}</span>`};
 
 const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([37.552,129.115],15);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
 
 const topH=()=>document.querySelector('.top').getBoundingClientRect().bottom;
 const botH=()=>innerHeight-document.querySelector('.bottom').getBoundingClientRect().top;
