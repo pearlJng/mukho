@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3a5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="묵호 여행">
+<title>묵호 1박 2일</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--deep:#0b3a5a;--acc:#ff6f59;--ink:#13212b;--mute:#6b7a85;--line:#e9edf0;--soft:#f4f6f8;--card:#fff;--r:24px;--sh:0 10px 30px rgba(11,58,90,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{color:var(--ink);font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;background:#e8eef2}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#map{position:fixed;inset:0;z-index:0;background:#dfe8ee}
+.leaflet-control-attribution{font-size:10px!important;background:rgba(255,255,255,.7)!important}
+.leaflet-control-zoom{display:none}
+
+/* top */
+.top{position:fixed;z-index:5;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 14px 0;display:grid;gap:10px;pointer-events:none}
+.top>*{pointer-events:auto}
+.title{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:20px;padding:12px 12px 12px 18px;box-shadow:var(--sh)}
+.title h1{margin:0;font-size:20px;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+.title p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.allbtn{flex:none;height:44px;padding:0 16px;border-radius:14px;background:var(--deep);color:#fff;font-weight:700;font-size:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:4px;box-shadow:var(--sh)}
+.seg button{min-height:44px;border-radius:12px;font-weight:700;font-size:15px;color:var(--mute);line-height:1.2}
+.seg button small{display:block;font-size:12px;font-weight:500}
+.seg button[aria-selected=true]{background:var(--acc);color:#fff}
+
+/* markers */
+.mk{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:transform .2s}
+.mk.done{background:#9aa7b0}
+.mk.on{background:var(--deep);transform:scale(1.35)}
+.lbl{background:var(--deep)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:5px 12px!important;font:700 13px Pretendard,sans-serif!important;box-shadow:var(--sh)!important}
+.lbl::before{display:none}
+
+/* bottom cards */
+.bottom{position:fixed;z-index:5;left:0;right:0;bottom:0;padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
+.meta{display:flex;justify-content:space-between;align-items:center;padding:0 18px 8px}
+.count{background:rgba(255,255,255,.92);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;box-shadow:var(--sh)}
+.navb{display:flex;gap:8px}
+.navb button{width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--sh);font-size:20px;font-weight:700;color:var(--deep)}
+.navb button:disabled{opacity:.4}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 7vw 6px;scrollbar-width:none;overscroll-behavior-x:contain}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:0 0 86vw;max-width:400px;scroll-snap-align:center;background:var(--card);border-radius:var(--r);padding:16px 16px 14px;box-shadow:var(--sh);display:grid;gap:8px}
+@media(min-width:700px){.card{flex-basis:380px}.rail{padding-inline:calc(50vw - 190px)}}
+.ch{display:flex;align-items:center;gap:8px}
+.no{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.card.done .no{background:#9aa7b0}
+.time{font-weight:800;font-size:15px}
+.chip{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.card h2{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.02em}
+.card.done h2{color:var(--mute);text-decoration:line-through}
+.card p{margin:0;font-size:15px;color:var(--mute);line-height:1.45}
+.next{font-size:13px;color:var(--deep);background:var(--soft);border-radius:12px;padding:8px 12px;font-weight:600}
+.acts{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:2px}
+.acts a,.acts button{min-height:46px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:15px}
+.acts a{background:var(--deep);color:#fff}
+.acts button{background:var(--soft);color:var(--ink)}
+.acts button[aria-pressed=true]{background:#e3f3e9;color:#1b7a45}
+
+/* sheet */
+.dim{position:fixed;inset:0;z-index:9;background:rgba(10,25,35,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet{position:fixed;z-index:10;left:0;right:0;bottom:0;max-height:88dvh;background:#fff;border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+body.open .sheet{transform:none}
+body.open .dim{opacity:1;pointer-events:auto}
+.sh{padding:10px 18px 12px;border-bottom:1px solid var(--line)}
+.grab{width:40px;height:5px;border-radius:9px;background:#d5dce1;margin:0 auto 12px}
+.shr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sh h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.sh .x{width:44px;height:44px;border-radius:50%;background:var(--soft);font-size:20px}
+.stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.stats span{background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.sb{overflow-y:auto;padding:8px 18px calc(env(safe-area-inset-bottom) + 24px);-webkit-overflow-scrolling:touch}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding-left:52px}
+.tl li::before{content:"";position:absolute;left:17px;top:0;bottom:0;border-left:2px solid var(--line)}
+.tl li.taxi::before{border-left-style:dashed}
+.tl li:first-child::before{top:24px}.tl li:last-child::before{bottom:calc(100% - 24px)}
+.tl .leg{font-size:12px;color:var(--mute);padding:2px 0 4px}
+.tl button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:16px;background:var(--soft)}
+.tl .dot{position:absolute;left:3px;top:calc(100% - 52px);width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;border:3px solid #fff}
+.tl li.done .dot{background:#9aa7b0}
+.tl b{display:block;font-size:16px}
+.tl small{color:var(--mute);font-size:13px}
+.tl li{margin-bottom:6px}
+.tips{margin-top:18px;background:var(--deep);color:#fff;border-radius:20px;padding:16px 18px}
+.tips h3{margin:0 0 6px;font-size:17px}
+.tips ul{margin:0;padding-left:18px;color:#d3e4f0;font-size:14px}
+.tips li{margin:5px 0}
+</style>
+</head>
+<body>
+<div id="map" aria-label="일정 지도"></div>
+
+<div class="top">
+  <div class="title">
+    <div><h1>묵호 1박 2일</h1><p>12/17 13:30 도착 · 12/18 19:11 출발</p></div>
+    <button class="allbtn" id="openAll">전체 일정</button>
+  </div>
+  <div class="seg" role="tablist">
+    <button role="tab" data-d="0" aria-selected="true">12/17 수<small>항구 · 등대 · 도째비골</small></button>
+    <button role="tab" data-d="1" aria-selected="false">12/18 목<small>어달 · 천곡 · 한섬</small></button>
+  </div>
+</div>
+
+<div class="bottom">
+  <div class="meta"><span class="count" id="count">1 / 11</span>
+    <div class="navb"><button id="prev" aria-label="이전 장소">‹</button><button id="next" aria-label="다음 장소">›</button></div></div>
+  <div class="rail" id="rail"></div>
+</div>
+
+<div class="dim" id="dim"></div>
+<section class="sheet" id="sheet" aria-label="전체 일정">
+  <div class="sh"><div class="grab"></div>
+    <div class="shr"><h2 id="shTitle">12/17 수 전체 일정</h2><button class="x" id="close" aria-label="닫기">✕</button></div>
+    <div class="stats" id="stats"></div></div>
+  <div class="sb">
+    <ol class="tl" id="tl"></ol>
+    <div class="tips"><h3>알아두면 좋은 것</h3><ul>
+      <li>묵호역 맞은편 묵호소극장에서 짐 보관함을 운영한다고 해요. 역 보관함은 부족한 편이에요.</li>
+      <li>도째비골 스카이밸리는 겨울에 17시까지, 매표 16:30 마감. 월요일 휴무예요.</li>
+      <li>해랑전망대는 10~21시, 입장·주차 무료. 파도가 세면 문을 닫기도 해요.</li>
+      <li>동백식당은 20시까지라 너무 늦지 않게 가세요.</li>
+      <li>한섬몽돌해변은 계단이 가팔라요. 12월이라 산책 위주로.</li>
+    </ul></div>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const CAT={'도착':['#e7eef4','#0b3a5a'],'출발':['#e7eef4','#0b3a5a'],'점심':['#fff0e6','#c2541f'],'저녁':['#fff0e6','#c2541f'],'아침':['#fff0e6','#c2541f'],'디저트':['#fdeef2','#b13a62'],'카페':['#f1ecfb','#6a46b8'],'빵':['#f1ecfb','#6a46b8'],'구경':['#e6f4f8','#11718c'],'노을':['#fff4dc','#a0670a'],'사진':['#e6f4f8','#11718c'],'산책':['#e6f6ee','#1e7a4c'],'쇼핑':['#fdeef2','#b13a62'],'숙소':['#eef0f2','#44515b']};
+const D=[
+ [
+  {n:'묵호역',t:'13:30',c:'도착',note:'짐이 많으면 역 앞 소극장 보관함에 맡기기',la:37.54673,lo:129.107726,q:'묵호역'},
+  {n:'거동탕수육',t:'13:40',c:'점심',note:'도착하자마자 문어탕수육',la:37.5524078,lo:129.1168154,m:'taxi',mv:'택시 5분 (약 1.5km)'},
+  {n:'강릉 사임당 인절미',t:'14:30',c:'디저트',note:'같은 건물. 배부르면 포장해 두기',la:37.5522,lo:129.11635,m:'walk',mv:'같은 건물',q:'강릉 사임당 인절미 동해묵호점'},
+  {n:'논골담길',t:'14:50',c:'구경',note:'항구에서 벽화 골목 따라 위로',la:37.5529935,lo:129.11654,m:'walk',mv:'걸어서 2분'},
+  {n:'묵호등대',t:'15:20',c:'구경',note:'항구와 바다가 한눈에',la:37.5544544,lo:129.1185985,m:'walk',mv:'오르막 걸어서 15분'},
+  {n:'무코야 선물가게',t:'15:30',c:'쇼핑',note:'등대 바로 옆',la:37.5540512,lo:129.1190663,m:'walk',mv:'걸어서 1분'},
+  {n:'도째비골 스카이밸리',t:'15:50',c:'구경',note:'슬라이드 타기. 매표 16:30 마감',la:37.5551166,lo:129.1190733,m:'walk',mv:'걸어서 3분'},
+  {n:'해랑전망대',t:'16:50',c:'노을',note:'바다 위 다리에서 해 지는 것 보기',la:37.5541159,lo:129.1207997,m:'walk',mv:'내려가서 걸어서 10분',q:'도째비골 해랑전망대'},
+  {n:'미유키 말차',t:'17:30',c:'카페',note:'바다 앞 말차 카페. 20시까지',la:37.5588547,lo:129.1201533,m:'walk',mv:'해안길 걸어서 10분',q:'미유키말차'},
+  {n:'동백식당',t:'18:40',c:'저녁',note:'해물탕에 소주 한잔. 20시까지',la:37.5525,lo:129.1152778,m:'taxi',mv:'택시 5분',q:'동백식당 묵호'},
+  {n:'넘버25호텔 묵호점',t:'20:00',c:'숙소',note:'체크인. 가는 길에 문어닭강정 포장도 가능',la:37.5514927,lo:129.1065837,m:'walk',mv:'걸어서 15분',q:'동해 넘버25호텔 묵호점'}
+ ],
+ [
+  {n:'파닭김밥',t:'08:30',c:'아침',note:'숙소 근처에서 가볍게',la:37.5502783,lo:129.1083404,q:'파닭김밥 동해'},
+  {n:'어달삼거리 · 어달리 방파제',t:'09:00',c:'사진',note:'바다 꽉 찬 프레임, 무지개 테트라포트. 사람 없을 때',la:37.5664912,lo:129.1195392,m:'taxi',mv:'택시 10분',q:'어달삼거리'},
+  {n:'넘버25호텔 체크아웃',t:'10:30',c:'숙소',note:'짐은 프런트에 맡겨두기',la:37.5514927,lo:129.1065837,m:'taxi',mv:'택시 10분',q:'동해 넘버25호텔 묵호점'},
+  {n:'천곡황금박쥐동굴',t:'11:00',c:'구경',note:'시내 한가운데 있는 동굴',la:37.5170146,lo:129.1103594,m:'taxi',mv:'택시 15분'},
+  {n:'한섬해변',t:'12:00',c:'산책',note:'동굴 포토존, 물색 예쁜 곳',la:37.5198698,lo:129.1223654,m:'walk',mv:'걸어서 20분'},
+  {n:'한섬몽돌해변',t:'12:40',c:'산책',note:'계단이 가팔라요',la:37.521685,lo:129.122159,m:'walk',mv:'해변길 걸어서 10분'},
+  {n:'우리칼국수',t:'13:30',c:'점심',note:'묵호시장 안',la:37.55062,lo:129.10779,m:'taxi',mv:'택시 15분',q:'우리칼국수 동해'},
+  {n:'카라멜스테이션',t:'14:30',c:'카페',note:'옆 라운드어바웃도 좋아요. 둘 중 한 곳',la:37.549666,lo:129.107516,m:'walk',mv:'걸어서 3분',q:'카라멜스테이션 동해'},
+  {n:'동해제빵소in묵호',t:'15:30',c:'빵',note:'서울 가져갈 빵 사기',la:37.55145,lo:129.11106,m:'walk',mv:'걸어서 7분'},
+  {n:'비비소',t:'16:30',c:'저녁',note:'조금 이른 저녁',la:37.5520792,lo:129.1181468,m:'walk',mv:'걸어서 10분',q:'비비소 동해'},
+  {n:'넘버25호텔 짐 찾기',t:'17:45',c:'숙소',note:'맡긴 짐 찾기',la:37.5515927,lo:129.1064837,m:'walk',mv:'걸어서 15분',q:'동해 넘버25호텔 묵호점'},
+  {n:'묵호소극장',t:'18:15',c:'구경',note:'역 바로 맞은편',la:37.5463588,lo:129.1068718,m:'walk',mv:'걸어서 7분'},
+  {n:'묵호역',t:'18:50',c:'출발',note:'19:11 서울행',la:37.54673,lo:129.107726,m:'walk',mv:'길 건너 1분'}
+ ]
+];
+const KEY='mukho-done-v1';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let day=0,act=0,layer=null,marks=[],lock=0;
+const $=id=>document.getElementById(id);
+const rail=$('rail'),tl=$('tl');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nav=s=>'https://map.naver.com/p/search/'+encodeURIComponent(s.q||s.n);
+const chip=c=>{const[b,f]=CAT[c]||['#eef0f2','#44515b'];return `<span class="chip" style="background:${b};color:${f}">${esc(c)}</span>`};
+
+const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([37.552,129.115],15);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);
+
+const topH=()=>document.querySelector('.top').getBoundingClientRect().bottom;
+const botH=()=>innerHeight-document.querySelector('.bottom').getBoundingClientRect().top;
+
+function cards(){
+  const S=D[day];
+  rail.innerHTML=S.map((s,i)=>{const id=day+'-'+i,dn=!!done[id],nx=S[i+1];
+    return `<article class="card${dn?' done':''}" data-i="${i}">
+      <div class="ch"><span class="no">${i+1}</span><span class="time">${s.t}</span>${chip(s.c)}</div>
+      <h2>${esc(s.n)}</h2><p>${esc(s.note)}</p>
+      ${nx?`<div class="next">다음 · ${esc(nx.n)} — ${esc(nx.mv)}</div>`:`<div class="next">오늘 일정 끝</div>`}
+      <div class="acts"><a href="${nav(s)}" target="_blank" rel="noopener">네이버 지도</a>
+      <button data-id="${id}" aria-pressed="${dn}">${dn?'다녀왔어요':'다녀옴'}</button></div></article>`}).join('');
+}
+function sheet(){
+  const S=D[day];
+  $('shTitle').textContent=(day?'12/18 목':'12/17 수')+' 전체 일정';
+  const taxi=S.filter(s=>s.m==='taxi').length,dn=S.filter((s,i)=>done[day+'-'+i]).length;
+  $('stats').innerHTML=`<span>${S.length}곳</span><span>${S[0].t} – ${S[S.length-1].t}</span><span>택시 ${taxi}번</span><span>다녀옴 ${dn}/${S.length}</span>`;
+  tl.innerHTML=S.map((s,i)=>`<li class="${s.m==='taxi'?'taxi':''}${done[day+'-'+i]?' done':''}">${i?`<div class="leg">${esc(s.mv)}</div>`:''}<span class="dot">${i+1}</span><button data-i="${i}"><small>${s.t} · ${esc(s.c)}</small><b>${esc(s.n)}</b></button></li>`).join('');
+}
+function draw(fit){
+  const S=D[day];
+  if(layer)layer.remove();
+  layer=L.layerGroup().addTo(map);
+  for(let i=1;i<S.length;i++){
+    const tx=S[i].m==='taxi';
+    L.polyline([[S[i-1].la,S[i-1].lo],[S[i].la,S[i].lo]],{color:tx?'#0b3a5a':'#ff6f59',weight:4,opacity:.8,dashArray:tx?'2 9':null,lineCap:'round'}).addTo(layer);
+  }
+  marks=S.map((s,i)=>{
+    const m=L.marker([s.la,s.lo],{icon:L.divIcon({className:'',html:`<div class="mk${done[day+'-'+i]?' done':''}">${i+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:i}).addTo(layer);
+    m.on('click',()=>go(i,true));return m});
+  if(fit)map.fitBounds(L.latLngBounds(S.map(s=>[s.la,s.lo])),{paddingTopLeft:[30,topH()+20],paddingBottomRight:[30,botH()+20],maxZoom:16});
+}
+function mark(){
+  marks.forEach((m,i)=>{const el=m.getElement();if(!el)return;const d=el.firstChild;d.classList.toggle('on',i===act);m.setZIndexOffset(i===act?1000:i);m.unbindTooltip()});
+  const m=marks[act];if(m)m.bindTooltip(D[day][act].n,{permanent:true,direction:'top',offset:[0,-20],className:'lbl'}).openTooltip();
+  $('count').textContent=(act+1)+' / '+D[day].length;
+  $('prev').disabled=act===0;$('next').disabled=act===D[day].length-1;
+}
+function fly(){
+  const s=D[day][act],z=Math.max(map.getZoom(),16);
+  const shift=(botH()-topH())/2;
+  const p=map.project([s.la,s.lo],z).add([0,shift]);
+  map.flyTo(map.unproject(p,z),z,{duration:.6});
+}
+function go(i,scroll){
+  act=Math.max(0,Math.min(D[day].length-1,i));mark();fly();
+  if(scroll){lock=Date.now();const c=rail.children[act];rail.scrollTo({left:c.offsetLeft-(rail.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}
+}
+function setDay(d,keep){
+  day=d;act=0;
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.d===d));
+  if(location.hash!=='#day'+(d+1))history.replaceState(null,'','#day'+(d+1));
+  cards();sheet();draw(true);rail.scrollLeft=0;mark();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+
+let t;
+rail.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{if(Date.now()-lock<700)return;
+  const mid=rail.scrollLeft+rail.clientWidth/2;let best=0,bd=1e9;
+  [...rail.children].forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});
+  if(best!==act)go(best,false)},120)},{passive:true});
+rail.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;
+  if(done[id])delete done[id];else done[id]=1;save();
+  const c=b.closest('.card'),on=!!done[id];c.classList.toggle('done',on);b.setAttribute('aria-pressed',on);b.textContent=on?'다녀왔어요':'다녀옴';
+  const el=marks[+c.dataset.i].getElement();if(el)el.firstChild.classList.toggle('done',on);sheet()});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&+b.dataset.d!==day)setDay(+b.dataset.d)});
+$('prev').onclick=()=>go(act-1,true);$('next').onclick=()=>go(act+1,true);
+const open=v=>document.body.classList.toggle('open',v);
+$('openAll').onclick=()=>open(true);$('close').onclick=()=>open(false);$('dim').onclick=()=>open(false);
+tl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open(false);setTimeout(()=>go(+b.dataset.i,true),250)});
+addEventListener('keydown',e=>{if(e.key==='Escape')open(false);if(document.body.classList.contains('open'))return;if(e.key==='ArrowRight')go(act+1,true);if(e.key==='ArrowLeft')go(act-1,true)});
+addEventListener('hashchange',()=>{const d=location.hash==='#day2'?1:0;if(d!==day)setDay(d)});
+setDay(location.hash==='#day2'?1:0);
+setTimeout(()=>{map.invalidateSize();draw(true);mark()},300);
+}
+</script>
+</body>
+</html>
