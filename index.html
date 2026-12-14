@@ -37,7 +37,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 
 /* markers */
 .mk{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:transform .2s}
-.mk.done{background:#9aa7b0}
+.mk.done{background:#f2a516}
 .mk.on{background:var(--deep);transform:scale(1.35)}
 .lbl{background:var(--deep)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:5px 12px!important;font:700 13px Pretendard,sans-serif!important;box-shadow:var(--sh)!important}
 .lbl::before{display:none}
@@ -55,18 +55,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 @media(min-width:700px){.card{flex-basis:380px}.rail{padding-inline:calc(50vw - 190px)}}
 .ch{display:flex;align-items:center;gap:8px}
 .no{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
-.card.done .no{background:#9aa7b0}
+.card.done .no{background:#f2a516}
 .time{font-weight:800;font-size:15px}
 .chip{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
 .card h2{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.02em}
-.card.done h2{color:var(--mute);text-decoration:line-through}
+.rv{background:#fff7e6;border-radius:14px;padding:10px 12px;font-size:14px;color:#5a4410}
+.rv .st{color:#f2a516;font-size:16px;letter-spacing:1px;margin-right:6px}
+.rv q{quotes:none;display:block;margin-top:2px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card p{margin:0;font-size:15px;color:var(--mute);line-height:1.45}
 .next{font-size:13px;color:var(--deep);background:var(--soft);border-radius:12px;padding:8px 12px;font-weight:600}
 .acts{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:2px}
 .acts a,.acts button{min-height:46px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:15px}
 .acts a{background:var(--deep);color:#fff}
 .acts button{background:var(--soft);color:var(--ink)}
-.acts button[aria-pressed=true]{background:#e3f3e9;color:#1b7a45}
+.acts button.has{background:#fff1d1;color:#8a5a00}
 
 /* sheet */
 .dim{position:fixed;inset:0;z-index:9;background:rgba(10,25,35,.35);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -89,7 +91,24 @@ body.open .dim{opacity:1;pointer-events:auto}
 .tl .leg{font-size:12px;color:var(--mute);padding:2px 0 4px}
 .tl button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:16px;background:var(--soft)}
 .tl .dot{position:absolute;left:3px;top:calc(100% - 52px);width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;border:3px solid #fff}
-.tl li.done .dot{background:#9aa7b0}
+.tl li.done .dot{background:#f2a516}
+.tl .st{color:#f2a516;font-size:13px;margin-left:6px;font-weight:700}
+.tl em{display:block;font-style:normal;font-size:13px;color:#5a4410;margin-top:2px}
+.rvsheet{position:fixed;z-index:12;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:640px;margin:0 auto}
+body.rvopen .rvsheet{transform:none}
+body.rvopen .dim{opacity:1;pointer-events:auto}
+.rvsheet h3{margin:4px 0 2px;font-size:21px;letter-spacing:-.02em}
+.rvsheet .sub{margin:0 0 12px;color:var(--mute);font-size:14px}
+.stars{display:flex;gap:6px;margin-bottom:6px}
+.stars button{width:52px;height:52px;font-size:34px;line-height:1;color:#d8dee3}
+.stars button.on{color:#f2a516}
+.slbl{font-size:14px;font-weight:700;color:#8a5a00;min-height:21px;margin-bottom:10px}
+.rvsheet textarea{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.5;font-family:inherit;resize:vertical;color:var(--ink)}
+.rvsheet textarea:focus{outline:none;border-color:var(--acc)}
+.rvbtn{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+.rvbtn button{min-height:50px;border-radius:14px;font-weight:700;font-size:16px;background:var(--soft)}
+.rvbtn #rvSave{background:var(--deep);color:#fff}
+.rvbtn #rvSave:disabled{opacity:.4}
 .tl b{display:block;font-size:16px}
 .tl small{color:var(--mute);font-size:13px}
 .tl li{margin-bottom:6px}
@@ -136,6 +155,14 @@ body.open .dim{opacity:1;pointer-events:auto}
     </ul></div>
   </div>
 </section>
+<section class="rvsheet" id="rvs" aria-label="별점과 후기">
+  <div class="grab"></div>
+  <h3 id="rvName">장소</h3><p class="sub" id="rvSub"></p>
+  <div class="stars" id="stars"></div>
+  <div class="slbl" id="slbl">별점을 골라주세요</div>
+  <textarea id="rvTxt" maxlength="300" placeholder="한 줄 후기 (맛, 분위기, 다시 갈지 등)"></textarea>
+  <div class="rvbtn"><button id="rvDel">지우기</button><button id="rvSave" disabled>저장</button></div>
+</section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -175,8 +202,10 @@ const D=[
   {n:'묵호역',t:'18:45',c:'출발',note:'19:11 서울행. 김밥이랑 찐빵은 기차에서',la:37.54673,lo:129.107726,m:'walk',mv:'걸어서 7분'}
  ]
 ];
-const KEY='mukho-done-v1';
+const KEY='mukho-review-v1';
 let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const STAR=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const LBL=['','별로였어요','그저 그랬어요','괜찮았어요','좋았어요','최고! 또 올래요'];
 let day=0,act=0,layer=null,marks=[],lock=0;
 const $=id=>document.getElementById(id);
 const rail=$('rail'),tl=$('tl');
@@ -196,16 +225,17 @@ function cards(){
     return `<article class="card${dn?' done':''}" data-i="${i}">
       <div class="ch"><span class="no">${i+1}</span><span class="time">${s.t}</span>${chip(s.c)}</div>
       <h2>${esc(s.n)}</h2><p>${esc(s.note)}</p>
+      ${dn?`<div class="rv"><span class="st">${STAR(done[id].r)}</span>${esc(LBL[done[id].r])}${done[id].txt?`<q>${esc(done[id].txt)}</q>`:''}</div>`:''}
       ${nx?`<div class="next">다음 · ${esc(nx.n)} — ${esc(nx.mv)}</div>`:`<div class="next">오늘 일정 끝</div>`}
       <div class="acts"><a href="${nav(s)}" target="_blank" rel="noopener">네이버 지도</a>
-      <button data-id="${id}" aria-pressed="${dn}">${dn?'다녀왔어요':'다녀옴'}</button></div></article>`}).join('');
+      <button data-id="${id}" class="${dn?'has':''}">${dn?'★ '+done[id].r+' · 수정':'☆ 별점·후기'}</button></div></article>`}).join('');
 }
 function sheet(){
   const S=D[day];
   $('shTitle').textContent=(day?'12/18 목':'12/17 수')+' 전체 일정';
-  const taxi=S.filter(s=>s.m==='taxi').length,dn=S.filter((s,i)=>done[day+'-'+i]).length;
-  $('stats').innerHTML=`<span>${S.length}곳</span><span>${S[0].t} – ${S[S.length-1].t}</span><span>택시 ${taxi}번</span><span>다녀옴 ${dn}/${S.length}</span>`;
-  tl.innerHTML=S.map((s,i)=>`<li class="${s.m==='taxi'?'taxi':''}${done[day+'-'+i]?' done':''}">${i?`<div class="leg">${esc(s.mv)}</div>`:''}<span class="dot">${i+1}</span><button data-i="${i}"><small>${s.t} · ${esc(s.c)}</small><b>${esc(s.n)}</b></button></li>`).join('');
+  const taxi=S.filter(s=>s.m==='taxi').length,rs=S.map((s,i)=>done[day+'-'+i]).filter(Boolean),dn=rs.length,avg=dn?(rs.reduce((a,b)=>a+b.r,0)/dn).toFixed(1):'-';
+  $('stats').innerHTML=`<span>${S.length}곳</span><span>${S[0].t} – ${S[S.length-1].t}</span><span>택시 ${taxi}번</span><span>후기 ${dn}/${S.length}</span><span>평균 ★ ${avg}</span>`;
+  tl.innerHTML=S.map((s,i)=>`<li class="${s.m==='taxi'?'taxi':''}${done[day+'-'+i]?' done':''}">${i?`<div class="leg">${esc(s.mv)}</div>`:''}<span class="dot">${i+1}</span><button data-i="${i}"><small>${s.t} · ${esc(s.c)}</small><b>${esc(s.n)}${done[day+'-'+i]?`<span class="st">${STAR(done[day+'-'+i].r)}</span>`:''}</b>${done[day+'-'+i]&&done[day+'-'+i].txt?`<em>${esc(done[day+'-'+i].txt)}</em>`:''}</button></li>`).join('');
 }
 function draw(fit){
   const S=D[day];
@@ -249,16 +279,28 @@ rail.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{if(Date.no
   const mid=rail.scrollLeft+rail.clientWidth/2;let best=0,bd=1e9;
   [...rail.children].forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});
   if(best!==act)go(best,false)},120)},{passive:true});
-rail.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const id=b.dataset.id;
-  if(done[id])delete done[id];else done[id]=1;save();
-  const c=b.closest('.card'),on=!!done[id];c.classList.toggle('done',on);b.setAttribute('aria-pressed',on);b.textContent=on?'다녀왔어요':'다녀옴';
-  const el=marks[+c.dataset.i].getElement();if(el)el.firstChild.classList.toggle('done',on);sheet()});
+let rvId=null,rvR=0;
+const stars=$('stars');
+function paint(){[...stars.children].forEach((b,i)=>b.classList.toggle('on',i<rvR));$('slbl').textContent=rvR?LBL[rvR]:'별점을 골라주세요';$('rvSave').disabled=!rvR}
+stars.innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" aria-label="${n}점">★</button>`).join('');
+stars.addEventListener('click',e=>{const b=e.target.closest('button');if(b){rvR=+b.dataset.n;paint()}});
+function rvOpen(id){rvId=id;const[d,i]=id.split('-').map(Number),s=D[d][i],v=done[id];
+  rvR=v?v.r:0;$('rvTxt').value=v?v.txt||'':'';$('rvName').textContent=s.n;
+  $('rvSub').textContent=(d?'12/18 목':'12/17 수')+' '+s.t+(v&&v.at?' · '+v.at+' 기록':'');
+  $('rvDel').style.visibility=v?'visible':'hidden';paint();document.body.classList.add('rvopen')}
+function rvClose(){document.body.classList.remove('rvopen');rvId=null}
+function refresh(){const a=act,x=rail.scrollLeft;cards();sheet();draw(false);rail.scrollLeft=x;act=a;mark()}
+$('rvSave').onclick=()=>{if(!rvR)return;const n=new Date();
+  done[rvId]={r:rvR,txt:$('rvTxt').value.trim(),at:(n.getMonth()+1)+'/'+n.getDate()+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+  save();rvClose();refresh()};
+$('rvDel').onclick=()=>{delete done[rvId];save();rvClose();refresh()};
+rail.addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)rvOpen(b.dataset.id)});
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&+b.dataset.d!==day)setDay(+b.dataset.d)});
 $('prev').onclick=()=>go(act-1,true);$('next').onclick=()=>go(act+1,true);
 const open=v=>document.body.classList.toggle('open',v);
-$('openAll').onclick=()=>open(true);$('close').onclick=()=>open(false);$('dim').onclick=()=>open(false);
+$('openAll').onclick=()=>open(true);$('close').onclick=()=>open(false);$('dim').onclick=()=>{open(false);rvClose()};
 tl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open(false);setTimeout(()=>go(+b.dataset.i,true),250)});
-addEventListener('keydown',e=>{if(e.key==='Escape')open(false);if(document.body.classList.contains('open'))return;if(e.key==='ArrowRight')go(act+1,true);if(e.key==='ArrowLeft')go(act-1,true)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);rvClose()}if(document.body.classList.contains('rvopen'))return;if(document.body.classList.contains('open'))return;if(e.key==='ArrowRight')go(act+1,true);if(e.key==='ArrowLeft')go(act-1,true)});
 addEventListener('hashchange',()=>{const d=location.hash==='#day2'?1:0;if(d!==day)setDay(d)});
 setDay(location.hash==='#day2'?1:0);
 setTimeout(()=>{map.invalidateSize();draw(true);mark()},300);
