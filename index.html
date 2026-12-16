@@ -64,7 +64,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .rv q{quotes:none;display:block;margin-top:2px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card p{margin:0;font-size:15px;color:var(--mute);line-height:1.45}
 .next{font-size:13px;color:var(--deep);background:var(--soft);border-radius:12px;padding:8px 12px;font-weight:600}
-.acts{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:2px}
+.acts{display:grid;grid-template-columns:1.1fr 1.2fr .7fr;gap:8px;margin-top:2px}
 .acts a,.acts button{min-height:46px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:15px}
 .acts a{background:var(--deep);color:#fff}
 .acts button{background:var(--soft);color:var(--ink)}
@@ -107,8 +107,27 @@ body.rvopen .dim{opacity:1;pointer-events:auto}
 .rvsheet textarea:focus{outline:none;border-color:var(--acc)}
 .rvbtn{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
 .rvbtn button{min-height:50px;border-radius:14px;font-weight:700;font-size:16px;background:var(--soft)}
-.rvbtn #rvSave{background:var(--deep);color:#fff}
+.rvbtn #rvSave,.rvbtn #edSave{background:var(--deep);color:#fff}
 .rvbtn #rvSave:disabled{opacity:.4}
+body.edopen #eds{transform:none}
+body.edopen .dim{opacity:1;pointer-events:auto}
+.eds{max-height:92dvh;overflow-y:auto}
+.f{display:grid;gap:4px;margin-bottom:10px}
+.f label{font-size:13px;font-weight:700;color:var(--mute)}
+.f input,.f select,.f textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff}
+.f textarea{min-height:64px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--acc)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.locrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:8px 8px 8px 14px;font-size:14px;color:var(--mute)}
+.locrow button{min-height:40px;padding:0 14px;border-radius:12px;background:#fff;font-weight:700;font-size:14px;color:var(--deep)}
+#edDel.sure{background:#ffe3df;color:#c0392b}
+.acts .edb{background:var(--soft)}
+.addb{width:100%;min-height:48px;border-radius:16px;border:2px dashed #cfd8de;font-weight:700;color:var(--deep);margin:4px 0 12px}
+.resetb{display:block;margin:14px auto 0;font-size:13px;color:var(--mute);text-decoration:underline;min-height:40px}
+.resetb.sure{color:#c0392b;font-weight:700}
+.pickbar{position:fixed;z-index:20;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 14px);background:var(--deep);color:#fff;border-radius:16px;padding:12px 12px 12px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;font-weight:700;box-shadow:var(--sh)}
+.pickbar button{min-height:40px;padding:0 14px;border-radius:12px;background:#fff;color:var(--deep);font-weight:700}
+body.pick .pickbar{display:flex}body.pick .top,body.pick .bottom{display:none}body.pick #map{cursor:crosshair}
 .ml{display:flex;gap:6px;align-items:center}
 .sync{border:0;font:inherit;font-size:12px!important;cursor:pointer}
 .sync::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#b4bec6}
@@ -156,10 +175,12 @@ body.rvopen .dim{opacity:1;pointer-events:auto}
     <div class="shr"><h2 id="shTitle">12/17 목 전체 일정</h2><button class="x" id="close" aria-label="닫기">✕</button></div>
     <div class="stats" id="stats"></div></div>
   <div class="sb">
+    <button class="addb" id="addPlace">+ 장소 추가</button>
     <ol class="tl" id="tl"></ol>
+    <button class="resetb" id="resetPlan">원래 일정으로 되돌리기</button>
     <div class="tips"><h3>알아두면 좋은 것</h3><ul>
       <li>스카이밸리는 겨울 17시까지, 매표 16:30 마감. 해랑전망대는 21시까지 무료라 야경으로.</li>
-      <li>동백식당 20시, 문어닭강정 20시 마감. 강정은 낮에 전화로 포장 예약해 두면 안전해요.</li>
+      <li>문어닭강정 20시 마감, 동백식당 20시 마감. 강정은 낮에 전화로 포장 예약해 두면 안전해요.</li>
       <li>묵호김밥은 하루 수량 한정이라 둘째 날 오전에 주문해 두기.</li>
       <li>카라멜스테이션 11~18시, 이미크 18:30, 묘한 동해 19시까지.</li>
       <li>둘째 날은 전부 숙소·묵호역 근처라 걸어서 다녀요.</li>
@@ -167,6 +188,19 @@ body.rvopen .dim{opacity:1;pointer-events:auto}
     </ul></div>
   </div>
 </section>
+<section class="rvsheet eds" id="eds" aria-label="장소 편집">
+  <div class="grab"></div>
+  <h3 id="edTitle">장소 편집</h3><p class="sub" id="edSub"></p>
+  <div class="f"><label for="edN">장소 이름</label><input id="edN" maxlength="40"></div>
+  <div class="f2"><div class="f"><label for="edT">시간</label><input id="edT" type="time"></div>
+  <div class="f"><label for="edC">분류</label><select id="edC"></select></div></div>
+  <div class="f"><label for="edNote">메모</label><textarea id="edNote" maxlength="200" rows="2"></textarea></div>
+  <div class="f2"><div class="f"><label for="edM">여기까지 이동</label><select id="edM"><option value="walk">걸어서</option><option value="taxi">택시</option></select></div>
+  <div class="f"><label for="edMv">이동 설명</label><input id="edMv" maxlength="30" placeholder="예: 걸어서 5분"></div></div>
+  <div class="locrow"><span id="edLoc">위치</span><button id="edPick">지도에서 위치 고르기</button></div>
+  <div class="rvbtn"><button id="edDel">삭제</button><button id="edSave">저장</button></div>
+</section>
+<div class="pickbar" id="pickbar">지도를 눌러서 장소 위치를 정해주세요 <button id="pickCancel">취소</button></div>
 <section class="rvsheet" id="rvs" aria-label="별점과 후기">
   <div class="grab"></div>
   <h3 id="rvName">장소</h3><p class="sub" id="rvSub"></p>
@@ -181,7 +215,7 @@ body.rvopen .dim{opacity:1;pointer-events:auto}
 <script>
 {
 const CAT={'도착':['#e7eef4','#0b3a5a'],'출발':['#e7eef4','#0b3a5a'],'점심':['#fff0e6','#c2541f'],'저녁':['#fff0e6','#c2541f'],'아침':['#fff0e6','#c2541f'],'디저트':['#fdeef2','#b13a62'],'카페':['#f1ecfb','#6a46b8'],'빵':['#f1ecfb','#6a46b8'],'구경':['#e6f4f8','#11718c'],'노을':['#fff4dc','#a0670a'],'사진':['#e6f4f8','#11718c'],'산책':['#e6f6ee','#1e7a4c'],'쇼핑':['#fdeef2','#b13a62'],'숙소':['#eef0f2','#44515b'],'포장':['#fff4dc','#a0670a'],'예약':['#e7eef4','#0b3a5a'],'야경':['#e9e6fb','#4a3fa8']};
-const D=[
+const D0=[
  [
   {n:'묵호역',t:'13:30',c:'도착',note:'도착! 숙소가 역 바로 옆이라 짐부터 맡기기',la:37.54673,lo:129.107726,q:'묵호역'},
   {n:'넘버25호텔 짐 맡기기',t:'13:40',c:'숙소',note:'짐 맡기고 가볍게 출발',la:37.5514927,lo:129.1065837,m:'walk',mv:'걸어서 7분',q:'동해 넘버25호텔 묵호점'},
@@ -194,7 +228,7 @@ const D=[
   {n:'어달삼거리 · 어달리 방파제',t:'16:50',c:'사진',note:'해 질 무렵 바다 꽉 찬 사진 + 무지개 테트라포트. 아래 어달해수욕장도 산책',la:37.5664912,lo:129.1195392,m:'taxi',mv:'택시 5분',q:'어달삼거리'},
   {n:'미유키 말차',t:'17:25',c:'카페',note:'말차 빙수·아이스크림. 몸 녹이며 쉬기 (20시까지)',la:37.5588547,lo:129.1201533,m:'walk',mv:'해안길 걸어서 10분',q:'미유키말차'},
   {n:'해랑전망대',t:'18:20',c:'야경',note:'무료, 21시까지. 조명 켜진 바다 위 다리 걷기',la:37.5541159,lo:129.1207997,m:'walk',mv:'해안길 걸어서 10분',q:'도째비골 해랑전망대'},
-  {n:'동백식당',t:'18:50',c:'저녁',note:'해물탕에 소주 한잔. 20시까지',la:37.5525,lo:129.1152778,m:'taxi',mv:'택시 5분',q:'동백식당 묵호'},
+  {n:'비비소',t:'18:50',c:'저녁',note:'대게 비빔밥 15,000원',la:37.5520878,lo:129.1181232,m:'taxi',mv:'택시 5분',q:'비비소 동해'},
   {n:'묵호항닭 문어닭강정',t:'19:40',c:'포장',note:'숙소 야식용. 20시 마감·재료 소진 시 조기 마감이라 낮에 전화 예약해 두기 (0507-1324-8749)',la:37.552387,lo:129.1144475,m:'walk',mv:'걸어서 3분',q:'묵호항닭 문어닭강정'},
   {n:'넘버25호텔 체크인',t:'20:00',c:'숙소',note:'강정 먹으면서 하루 마무리',la:37.5515927,lo:129.1064837,m:'taxi',mv:'택시 5분',q:'동해 넘버25호텔 묵호점'}
  ],
@@ -209,20 +243,23 @@ const D=[
   {n:'끼룩상점 · 웰빙쌀찐빵',t:'14:00',c:'쇼핑',note:'갈매기 엽서·소품 구경하고 시장에서 찐빵 사기',la:37.5510167,lo:129.1085083,m:'walk',mv:'걸어서 6분',q:'끼룩상점'},
   {n:'이미크 카페',t:'14:40',c:'디저트',note:'과일산도 + 커피로 쉬어가기 (18:30까지)',la:37.5514451,lo:129.1080114,m:'walk',mv:'걸어서 1분',q:'이미크 동해'},
   {n:'동해조개빵',t:'16:10',c:'쇼핑',note:'크림 조개빵 15,000원. 선물용',la:37.552406,lo:129.1167284,m:'taxi',mv:'택시 5분'},
-  {n:'비비소',t:'16:30',c:'저녁',note:'대게 비빔밥 15,000원. 이른 저녁',la:37.5520878,lo:129.1181232,m:'walk',mv:'걸어서 2분',q:'비비소 동해'},
+  {n:'동백식당',t:'16:30',c:'저녁',note:'해물탕(또는 해물찜)으로 이른 저녁. 20시까지',la:37.5525,lo:129.1152778,m:'walk',mv:'걸어서 3분',q:'동백식당 묵호'},
   {n:'묵호김밥 픽업',t:'17:40',c:'포장',note:'아침에 주문한 김밥 찾기',la:37.5503374,lo:129.1092331,m:'taxi',mv:'택시 5분',q:'묵호김밥'},
   {n:'넘버25호텔 짐 찾기',t:'18:10',c:'숙소',note:'맡긴 짐 찾기',la:37.5515927,lo:129.1064837,m:'walk',mv:'걸어서 5분',q:'동해 넘버25호텔 묵호점'},
   {n:'묵호역',t:'18:45',c:'출발',note:'19:11 서울행. 김밥이랑 찐빵은 기차에서',la:37.54673,lo:129.107726,m:'walk',mv:'걸어서 7분'}
  ]
 ];
 const API='';
+D0.forEach((S,d)=>S.forEach((x,i)=>x.u='d'+(d+1)+'s'+(i+1)));
+const clone=o=>JSON.parse(JSON.stringify(o));
 const CK='mukho-rv-v2',QK='mukho-q-v2',WK='mukho-who';
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let RV=ld(CK,{}),Q=ld(QK,[]),WHO=ld(WK,'');
+const PK='mukho-plan-v1';let PL=ld(PK,null),D=PL&&PL.days?PL.days:clone(D0),planDirty=ld('mukho-plan-dirty',false);
 const STAR=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const LBL=['','별로였어요','그저 그랬어요','괜찮았어요','좋았어요','최고! 또 올래요'];
-const pid=(d,i)=>'d'+(d+1)+'s'+(i+1);
+const pid=(d,i)=>D[d][i].u;
 const all=id=>Object.entries(RV[id]||{});
 const any=id=>all(id).length>0;
 let day=0,act=0,layer=null,marks=[],lock=0;
@@ -247,7 +284,7 @@ function cards(){
       ${all(id).map(([w,v])=>`<div class="rv"><b class="who">${esc(w)}</b><span class="st">${STAR(v.r)}</span>${esc(LBL[v.r]||'')}${v.txt?`<q>${esc(v.txt)}</q>`:''}</div>`).join('')}
       ${nx?`<div class="next">다음 · ${esc(nx.n)} — ${esc(nx.mv)}</div>`:`<div class="next">오늘 일정 끝</div>`}
       <div class="acts"><a href="${nav(s)}" target="_blank" rel="noopener">네이버 지도</a>
-      <button data-i="${i}" class="rvb${me?' has':''}">${me?'★ '+me.r+' · 내 후기 수정':'☆ 별점·후기'}</button></div></article>`}).join('');
+      <button data-i="${i}" class="rvb${me?' has':''}">${me?'★ '+me.r+' · 내 후기':'☆ 별점·후기'}</button><button data-i="${i}" class="edb">편집</button></div></article>`}).join('');
 }
 function sheet(){
   const S=D[day];
@@ -267,23 +304,23 @@ function draw(fit){
   marks=S.map((s,i)=>{
     const m=L.marker([s.la,s.lo],{icon:L.divIcon({className:'',html:`<div class="mk${any(pid(day,i))?' done':''}">${i+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:i}).addTo(layer);
     m.on('click',()=>go(i,true));return m});
-  if(fit)map.fitBounds(L.latLngBounds(S.map(s=>[s.la,s.lo])),{paddingTopLeft:[30,topH()+20],paddingBottomRight:[30,botH()+20],maxZoom:16});
+  if(fit&&S.length)map.fitBounds(L.latLngBounds(S.map(s=>[s.la,s.lo])),{paddingTopLeft:[30,topH()+20],paddingBottomRight:[30,botH()+20],maxZoom:16});
 }
 function mark(){
   marks.forEach((m,i)=>{const el=m.getElement();if(!el)return;const d=el.firstChild;d.classList.toggle('on',i===act);m.setZIndexOffset(i===act?1000:i);m.unbindTooltip()});
   const m=marks[act];if(m)m.bindTooltip(D[day][act].n,{permanent:true,direction:'top',offset:[0,-20],className:'lbl'}).openTooltip();
-  $('count').textContent=(act+1)+' / '+D[day].length;
+  $('count').textContent=(D[day].length?act+1:0)+' / '+D[day].length;
   $('prev').disabled=act===0;$('next').disabled=act===D[day].length-1;
 }
 function fly(){
-  const s=D[day][act],z=Math.max(map.getZoom(),16);
+  const s=D[day][act];if(!s)return;const z=Math.max(map.getZoom(),16);
   const shift=(botH()-topH())/2;
   const p=map.project([s.la,s.lo],z).add([0,shift]);
   map.flyTo(map.unproject(p,z),z,{duration:.6});
 }
 function go(i,scroll){
   act=Math.max(0,Math.min(D[day].length-1,i));mark();fly();
-  if(scroll){lock=Date.now();const c=rail.children[act];rail.scrollTo({left:c.offsetLeft-(rail.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}
+  if(scroll&&rail.children[act]){lock=Date.now();const c=rail.children[act];rail.scrollTo({left:c.offsetLeft-(rail.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}
 }
 function setDay(d){
   day=d;act=0;
@@ -297,16 +334,21 @@ function refresh(){const a=act,x=rail.scrollLeft;cards();sheet();draw(false);rai
 const sync=$('sync');
 function status(t,c){sync.textContent=t;sync.dataset.s=c}
 function apply(op){const[id,w]=[op.id,op.who];if(op.action==='save'){(RV[id]=RV[id]||{})[w]={r:+op.r,txt:op.txt,at:op.at}}else if(RV[id]){delete RV[id][w];if(!all(id).length)delete RV[id]}}
-async function call(params){const r=await fetch(API+'?'+new URLSearchParams(params),{redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j.rows}
+async function call(params){const r=await fetch(API+'?'+new URLSearchParams(params),{redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j}
+async function post(body){const r=await fetch(API,{method:'POST',body:JSON.stringify(body),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j}
 function fromRows(rows){RV={};rows.forEach(x=>{if(x.id&&x.who)(RV[x.id]=RV[x.id]||{})[x.who]={r:+x.r,txt:x.txt||'',at:x.at||''}});Q.forEach(apply);sv(CK,RV)}
+function savePlan(){PL={at:Date.now(),days:D};sv(PK,PL);planDirty=true;sv('mukho-plan-dirty',true);refresh();syncNow()}
 let busy=false;
 async function syncNow(){
-  if(!API){status(Q.length?'이 폰에만 저장':'저장소 미연결','off');return}
+  if(!API){status(Q.length||planDirty?'이 폰에만 저장':'저장소 미연결','off');return}
   if(busy)return;busy=true;status('동기화 중…','wait');
-  try{let rows=null;
-    while(Q.length){rows=await call(Q[0]);Q.shift();sv(QK,Q)}
-    rows=await call({action:'list'});fromRows(rows);refresh();status('후기 공유됨','on')}
-  catch(e){status(Q.length?'저장 대기 '+Q.length+'건':'연결 안 됨','off')}
+  try{
+    while(Q.length){await call(Q[0]);Q.shift();sv(QK,Q)}
+    if(planDirty){await post({action:'savePlan',plan:PL});planDirty=false;sv('mukho-plan-dirty',false)}
+    const j=await call({action:'list'});fromRows(j.rows||[]);
+    if(j.plan&&j.plan.days&&(!PL||j.plan.at>PL.at)){PL=j.plan;D=PL.days;sv(PK,PL);act=Math.min(act,Math.max(0,D[day].length-1))}
+    refresh();status('함께 공유 중','on')}
+  catch(e){status(Q.length||planDirty?'저장 대기 중':'연결 안 됨','off')}
   busy=false}
 addEventListener('online',syncNow);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow()});
@@ -334,13 +376,39 @@ function push(op){apply(op);Q.push(op);sv(QK,Q);sv(CK,RV);rvClose();refresh();sy
 $('rvSave').onclick=()=>{const w=whoIn.value.trim();if(!rvR||!w)return;WHO=w;sv(WK,w);const n=new Date(),s=D[day][rvI],id=pid(day,rvI);
   push({action:'save',key:id+'_'+w,id,date:day?'12/18':'12/17',place:s.n,who:w,r:rvR,txt:$('rvTxt').value.trim(),at:(n.getMonth()+1)+'/'+n.getDate()+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')})};
 $('rvDel').onclick=()=>{const w=whoIn.value.trim(),id=pid(day,rvI);push({action:'delete',key:id+'_'+w,id,who:w})};
-rail.addEventListener('click',e=>{const b=e.target.closest('button.rvb');if(b)rvOpen(+b.dataset.i)});
+rail.addEventListener('click',e=>{const b=e.target.closest('button.rvb');if(b)rvOpen(+b.dataset.i);const ed=e.target.closest('button.edb');if(ed)edOpen(+ed.dataset.i)});
+/* 장소 편집 */
+let edI=null,edLa=null,edLo=null;
+$('edC').innerHTML=Object.keys(CAT).map(c=>`<option>${esc(c)}</option>`).join('');
+function edLocTxt(){$('edLoc').textContent=edLa?'위치 정해짐':'위치를 골라주세요';$('edLoc').style.color=edLa?'':'#c0392b'}
+function edFill(x){$('edN').value=x.n||'';$('edT').value=x.t||'';$('edC').value=x.c||'구경';$('edNote').value=x.note||'';$('edM').value=x.m||'walk';$('edMv').value=x.mv||'';edLa=x.la||null;edLo=x.lo||null;edLocTxt();
+  const d=$('edDel');d.classList.remove('sure');d.textContent='삭제'}
+function edShow(){document.body.classList.add('edopen')}
+function edClose(){document.body.classList.remove('edopen','pick');edI=null}
+function edOpen(i){edI=i;$('edTitle').textContent='장소 편집';$('edSub').textContent=(day?'12/18 금':'12/17 목')+' · '+(i+1)+'번째';$('edDel').style.visibility='visible';edFill(D[day][i]);edShow()}
+function edNew(){edI=-1;$('edTitle').textContent='장소 추가';$('edSub').textContent=(day?'12/18 금':'12/17 목')+' 일정에 추가';$('edDel').style.visibility='hidden';
+  const c=D[day][act];edFill({c:'구경',m:'walk'});edShow()}
+$('edPick').onclick=()=>{document.body.classList.remove('edopen');document.body.classList.add('pick');
+  map.once('click',e=>{if(!document.body.classList.contains('pick'))return;edLa=+e.latlng.lat.toFixed(7);edLo=+e.latlng.lng.toFixed(7);document.body.classList.remove('pick');edLocTxt();edShow()})};
+$('pickCancel').onclick=()=>{map.off('click');document.body.classList.remove('pick');edShow()};
+$('edSave').onclick=()=>{const n=$('edN').value.trim(),t=$('edT').value;
+  if(!n){$('edN').focus();return}if(!t){$('edT').focus();return}if(!edLa){edLocTxt();return}
+  const x=edI>=0?D[day][edI]:{u:'n'+Date.now().toString(36)};
+  Object.assign(x,{n,t,c:$('edC').value,note:$('edNote').value.trim(),m:$('edM').value,mv:$('edMv').value.trim()||($('edM').value==='taxi'?'택시':'걸어서'),la:edLa,lo:edLo});
+  if(x.q&&edI>=0&&x.q!==n&&!x.q.includes(n))x.q=n;
+  if(edI<0)D[day].push(x);
+  D[day].sort((a,b)=>a.t.localeCompare(b.t));act=D[day].indexOf(x);edClose();savePlan();go(act,true)};
+$('edDel').onclick=()=>{const d=$('edDel');if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='한 번 더 누르면 삭제';return}
+  D[day].splice(edI,1);act=Math.max(0,Math.min(act,D[day].length-1));edClose();savePlan();if(D[day].length)go(act,true)};
+$('addPlace').onclick=()=>{open(false);setTimeout(edNew,250)};
+$('resetPlan').onclick=()=>{const b=$('resetPlan');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='한 번 더 누르면 원래 일정으로 돌아가요';return}
+  b.classList.remove('sure');b.textContent='원래 일정으로 되돌리기';D=clone(D0);act=0;open(false);savePlan();setDay(day)};
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&+b.dataset.d!==day)setDay(+b.dataset.d)});
 $('prev').onclick=()=>go(act-1,true);$('next').onclick=()=>go(act+1,true);
 const open=v=>document.body.classList.toggle('open',v);
-$('openAll').onclick=()=>open(true);$('close').onclick=()=>open(false);$('dim').onclick=()=>{open(false);rvClose()};
+$('openAll').onclick=()=>open(true);$('close').onclick=()=>open(false);$('dim').onclick=()=>{open(false);rvClose();edClose()};
 tl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open(false);setTimeout(()=>go(+b.dataset.i,true),250)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);rvClose()}if(document.body.classList.contains('rvopen')||document.body.classList.contains('open'))return;if(e.key==='ArrowRight')go(act+1,true);if(e.key==='ArrowLeft')go(act-1,true)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);rvClose();edClose()}if(document.body.classList.contains('rvopen')||document.body.classList.contains('edopen')||document.body.classList.contains('open'))return;if(e.key==='ArrowRight')go(act+1,true);if(e.key==='ArrowLeft')go(act-1,true)});
 addEventListener('hashchange',()=>{const d=location.hash==='#day2'?1:0;if(d!==day)setDay(d)});
 setDay(location.hash==='#day2'?1:0);
 setTimeout(()=>{map.invalidateSize();draw(true);mark()},300);
