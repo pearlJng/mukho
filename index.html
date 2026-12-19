@@ -154,12 +154,12 @@ body.pick .pickbar{display:flex}body.pick .top,body.pick .bottom{display:none}bo
 
 <div class="top">
   <div class="title">
-    <div><h1>묵호 1박 2일</h1><p>12/17 13:30 도착 · 12/18 19:11 출발</p></div>
+    <div><h1>묵호 1박 2일</h1><p>1일차 13:30 도착 · 2일차 19:11 출발</p></div>
     <button class="allbtn" id="openAll">전체 일정</button>
   </div>
   <div class="seg" role="tablist">
-    <button role="tab" data-d="0" aria-selected="true">12/17 목<small>항구 · 등대 · 어달</small></button>
-    <button role="tab" data-d="1" aria-selected="false">12/18 금<small>책방 · 소품샵 · 시장</small></button>
+    <button role="tab" data-d="0" aria-selected="true">1일차<small>항구 · 등대 · 어달</small></button>
+    <button role="tab" data-d="1" aria-selected="false">2일차<small>책방 · 소품샵 · 시장</small></button>
   </div>
 </div>
 
@@ -172,7 +172,7 @@ body.pick .pickbar{display:flex}body.pick .top,body.pick .bottom{display:none}bo
 <div class="dim" id="dim"></div>
 <section class="sheet" id="sheet" aria-label="전체 일정">
   <div class="sh"><div class="grab"></div>
-    <div class="shr"><h2 id="shTitle">12/17 목 전체 일정</h2><button class="x" id="close" aria-label="닫기">✕</button></div>
+    <div class="shr"><h2 id="shTitle">1일차 전체 일정</h2><button class="x" id="close" aria-label="닫기">✕</button></div>
     <div class="stats" id="stats"></div></div>
   <div class="sb">
     <button class="addb" id="addPlace">+ 장소 추가</button>
@@ -291,7 +291,7 @@ function cards(){
 }
 function sheet(){
   const S=D[day];
-  $('shTitle').textContent=(day?'12/18 금':'12/17 목')+' 전체 일정';
+  $('shTitle').textContent=(day?'2일차':'1일차')+' 전체 일정';
   const taxi=S.filter(s=>s.m==='taxi').length,rs=S.flatMap((s,i)=>all(pid(day,i)).map(x=>x[1].r)),n=S.filter((s,i)=>any(pid(day,i))).length,avg=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):'-';
   $('stats').innerHTML=`<span>${S.length}곳</span><span>${S[0].t} – ${S[S.length-1].t}</span><span>택시 ${taxi}번</span><span>후기 ${n}/${S.length}곳</span><span>평균 ★ ${avg}</span>`;
   tl.innerHTML=S.map((s,i)=>{const id=pid(day,i);return `<li class="${s.m==='taxi'?'taxi':''}${any(id)?' done':''}">${i?`<div class="leg">${esc(s.mv)}</div>`:''}<span class="dot">${i+1}</span><button data-i="${i}"><small>${s.t} · ${esc(s.c)}</small><b>${esc(s.n)}</b>${all(id).map(([w,v])=>`<em><span class="st">${STAR(v.r)}</span> ${esc(w)}${v.txt?' · '+esc(v.txt):''}</em>`).join('')}</button></li>`}).join('');
@@ -372,7 +372,7 @@ stars.addEventListener('click',e=>{const b=e.target.closest('button');if(b){rvR=
 $('whos').addEventListener('click',e=>{const b=e.target.closest('button');if(b){whoIn.value=b.dataset.w;fill()}});
 whoIn.addEventListener('input',paint);whoIn.addEventListener('change',fill);
 function fill(){const w=whoIn.value.trim(),v=w&&RV[pid(day,rvI)]&&RV[pid(day,rvI)][w];rvR=v?v.r:0;$('rvTxt').value=v?v.txt:'';
-  const s=D[day][rvI];$('rvSub').textContent=(day?'12/18 금':'12/17 목')+' '+s.t+(v&&v.at?' · '+v.at+' 기록':'');$('rvDel').style.visibility=v?'visible':'hidden';paint()}
+  const s=D[day][rvI];$('rvSub').textContent=(day?'2일차':'1일차')+' '+s.t+(v&&v.at?' · '+v.at+' 기록':'');$('rvDel').style.visibility=v?'visible':'hidden';paint()}
 function rvOpen(i){rvI=i;$('rvName').textContent=D[day][i].n;whoIn.value=WHO;fill();document.body.classList.add('rvopen')}
 function rvClose(){document.body.classList.remove('rvopen');rvI=null}
 function push(op){apply(op);Q.push(op);sv(QK,Q);sv(CK,RV);rvClose();refresh();syncNow()}
@@ -388,8 +388,8 @@ function edFill(x){$('edN').value=x.n||'';$('edT').value=x.t||'';$('edC').value=
   const d=$('edDel');d.classList.remove('sure');d.textContent='삭제'}
 function edShow(){document.body.classList.add('edopen')}
 function edClose(){document.body.classList.remove('edopen','pick');edI=null}
-function edOpen(i){edI=i;$('edTitle').textContent='장소 편집';$('edSub').textContent=(day?'12/18 금':'12/17 목')+' · '+(i+1)+'번째';$('edDel').style.visibility='visible';edFill(D[day][i]);edShow()}
-function edNew(){edI=-1;$('edTitle').textContent='장소 추가';$('edSub').textContent=(day?'12/18 금':'12/17 목')+' 일정에 추가';$('edDel').style.visibility='hidden';
+function edOpen(i){edI=i;$('edTitle').textContent='장소 편집';$('edSub').textContent=(day?'2일차':'1일차')+' · '+(i+1)+'번째';$('edDel').style.visibility='visible';edFill(D[day][i]);edShow()}
+function edNew(){edI=-1;$('edTitle').textContent='장소 추가';$('edSub').textContent=(day?'2일차':'1일차')+' 일정에 추가';$('edDel').style.visibility='hidden';
   const c=D[day][act];edFill({c:'구경',m:'walk'});edShow()}
 $('edPick').onclick=()=>{document.body.classList.remove('edopen');document.body.classList.add('pick');
   map.once('click',e=>{if(!document.body.classList.contains('pick'))return;edLa=+e.latlng.lat.toFixed(7);edLo=+e.latlng.lng.toFixed(7);document.body.classList.remove('pick');edLocTxt();edShow()})};
