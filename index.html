@@ -64,7 +64,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .rv q{quotes:none;display:block;margin-top:2px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card p{margin:0;font-size:15px;color:var(--mute);line-height:1.45}
 .next{font-size:13px;color:var(--deep);background:var(--soft);border-radius:12px;padding:8px 12px;font-weight:600}
-.acts{display:grid;grid-template-columns:1.1fr 1.2fr .7fr;gap:8px;margin-top:2px}
+.acts{display:grid;grid-template-columns:1.6fr 1fr;gap:8px;margin-top:2px}
 .acts a,.acts button{min-height:46px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:15px}
 .acts a{background:var(--deep);color:#fff}
 .acts button{background:var(--soft);color:var(--ink)}
@@ -287,7 +287,7 @@ function cards(){
       ${all(id).map(([w,v])=>`<div class="rv"><b class="who">${esc(w)}</b><span class="st">${STAR(v.r)}</span>${esc(LBL[v.r]||'')}${v.txt?`<q>${esc(v.txt)}</q>`:''}</div>`).join('')}
       ${nx?`<div class="next">다음 · ${esc(nx.n)} — ${esc(nx.mv)}</div>`:`<div class="next">오늘 일정 끝</div>`}
       <div class="acts"><a href="${nav(s)}" target="_blank" rel="noopener">네이버 지도</a>
-      <button data-i="${i}" class="rvb${me?' has':''}">${me?'★ '+me.r+' · 내 후기':'☆ 별점·후기'}</button><button data-i="${i}" class="edb">편집</button></div></article>`}).join('');
+      <button data-i="${i}" class="edb">편집</button></div></article>`}).join('');
 }
 function sheet(){
   const S=D[day];
@@ -379,7 +379,7 @@ function push(op){apply(op);Q.push(op);sv(QK,Q);sv(CK,RV);rvClose();refresh();sy
 $('rvSave').onclick=()=>{const w=whoIn.value.trim();if(!rvR||!w)return;WHO=w;sv(WK,w);const n=new Date(),s=D[day][rvI],id=pid(day,rvI);
   push({action:'save',key:id+'_'+w,id,date:day?'12/18':'12/17',place:s.n,who:w,r:rvR,txt:$('rvTxt').value.trim(),at:(n.getMonth()+1)+'/'+n.getDate()+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')})};
 $('rvDel').onclick=()=>{const w=whoIn.value.trim(),id=pid(day,rvI);push({action:'delete',key:id+'_'+w,id,who:w})};
-rail.addEventListener('click',e=>{const b=e.target.closest('button.rvb');if(b)rvOpen(+b.dataset.i);const ed=e.target.closest('button.edb');if(ed)edOpen(+ed.dataset.i)});
+rail.addEventListener('click',e=>{const ed=e.target.closest('button.edb');if(ed)edOpen(+ed.dataset.i)});
 /* 장소 편집 */
 let edI=null,edLa=null,edLo=null;
 $('edC').innerHTML=Object.keys(CAT).map(c=>`<option>${esc(c)}</option>`).join('');
