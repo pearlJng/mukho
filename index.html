@@ -205,7 +205,7 @@ body.pick .pickbar{display:flex}body.pick .top,body.pick .bottom{display:none}bo
 <section class="rvsheet" id="rvs" aria-label="별점과 후기">
   <div class="grab"></div>
   <h3 id="rvName">장소</h3><p class="sub" id="rvSub"></p>
-  <div class="whorow"><span>작성자</span><div id="whos"><button data-w="지원">지원</button><button data-w="남편">남편</button></div><input id="whoIn" maxlength="10" placeholder="이름" aria-label="작성자 이름"></div>
+  <div class="whorow"><span>작성자</span><div id="whos"></div><input id="whoIn" maxlength="10" placeholder="이름" aria-label="작성자 이름"></div>
   <div class="stars" id="stars"></div>
   <div class="slbl" id="slbl">별점을 골라주세요</div>
   <textarea id="rvTxt" maxlength="300" placeholder="한 줄 후기 (맛, 분위기, 다시 갈지 등)"></textarea>
@@ -284,7 +284,7 @@ function cards(){
     return `<article class="card${any(id)?' done':''}" data-i="${i}">
       <div class="ch"><span class="no">${i+1}</span><span class="time">${s.t}</span>${chip(s.c)}</div>
       <h2>${esc(s.n)}</h2><p>${esc(s.note)}</p>
-      ${all(id).map(([w,v])=>`<div class="rv"><b class="who">${esc(w)}</b><span class="st">${STAR(v.r)}</span>${esc(LBL[v.r]||'')}${v.txt?`<q>${esc(v.txt)}</q>`:''}</div>`).join('')}
+      ${all(id).map(([w,v])=>`<div class="rv"><span class="st">${STAR(v.r)}</span>${esc(LBL[v.r]||'')}${v.txt?`<q>${esc(v.txt)}</q>`:''}</div>`).join('')}
       ${nx?`<div class="next">다음 · ${esc(nx.n)} — ${esc(nx.mv)}</div>`:`<div class="next">오늘 일정 끝</div>`}
       <div class="acts"><a href="${nav(s)}" target="_blank" rel="noopener">네이버 지도</a>
       <button data-i="${i}" class="edb">편집</button></div></article>`}).join('');
@@ -294,7 +294,7 @@ function sheet(){
   $('shTitle').textContent=(day?'2일차':'1일차')+' 전체 일정';
   const taxi=S.filter(s=>s.m==='taxi').length,rs=S.flatMap((s,i)=>all(pid(day,i)).map(x=>x[1].r)),n=S.filter((s,i)=>any(pid(day,i))).length,avg=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):'-';
   $('stats').innerHTML=`<span>${S.length}곳</span><span>${S[0].t} – ${S[S.length-1].t}</span><span>택시 ${taxi}번</span><span>후기 ${n}/${S.length}곳</span><span>평균 ★ ${avg}</span>`;
-  tl.innerHTML=S.map((s,i)=>{const id=pid(day,i);return `<li class="${s.m==='taxi'?'taxi':''}${any(id)?' done':''}">${i?`<div class="leg">${esc(s.mv)}</div>`:''}<span class="dot">${i+1}</span><button data-i="${i}"><small>${s.t} · ${esc(s.c)}</small><b>${esc(s.n)}</b>${all(id).map(([w,v])=>`<em><span class="st">${STAR(v.r)}</span> ${esc(w)}${v.txt?' · '+esc(v.txt):''}</em>`).join('')}</button></li>`}).join('');
+  tl.innerHTML=S.map((s,i)=>{const id=pid(day,i);return `<li class="${s.m==='taxi'?'taxi':''}${any(id)?' done':''}">${i?`<div class="leg">${esc(s.mv)}</div>`:''}<span class="dot">${i+1}</span><button data-i="${i}"><small>${s.t} · ${esc(s.c)}</small><b>${esc(s.n)}</b>${all(id).map(([w,v])=>`<em><span class="st">${STAR(v.r)}</span>${v.txt?' '+esc(v.txt):''}</em>`).join('')}</button></li>`}).join('');
 }
 function draw(fit){
   const S=D[day];
@@ -339,7 +339,7 @@ function status(t,c){sync.textContent=t;sync.dataset.s=c}
 function apply(op){const[id,w]=[op.id,op.who];if(op.action==='save'){(RV[id]=RV[id]||{})[w]={r:+op.r,txt:op.txt,at:op.at}}else if(RV[id]){delete RV[id][w];if(!all(id).length)delete RV[id]}}
 async function call(params){const r=await fetch(API+'?'+new URLSearchParams(params),{redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j}
 async function post(body){const r=await fetch(API,{method:'POST',body:JSON.stringify(body),redirect:'follow'});const j=await r.json();if(!j.ok)throw new Error(j.error||'fail');return j}
-function fromRows(rows){RV={};rows.forEach(x=>{if(x.id&&x.who)(RV[x.id]=RV[x.id]||{})[x.who]={r:+x.r,txt:x.txt||'',at:x.at||''}});Q.forEach(apply);sv(CK,RV)}
+function fromRows(rows){RV={};rows.forEach((x,k)=>{if(x.id)(RV[x.id]=RV[x.id]||{})[x.who||'r'+k]={r:+x.r,txt:x.txt||'',at:x.at||''}});Q.forEach(apply);sv(CK,RV)}
 function savePlan(){PL={at:Date.now(),base:BASE,days:D};sv(PK,PL);planDirty=true;sv('mukho-plan-dirty',true);refresh();syncNow()}
 let busy=false;
 async function syncNow(){
