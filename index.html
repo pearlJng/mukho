@@ -58,6 +58,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .card.done .no{background:#f2a516}
 .time{font-weight:800;font-size:15px}
 .chip{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.gchip{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap}
+body.big .gchip{font-size:16px;padding:8px 12px}body.big .gchip svg{width:20px;height:20px}
 .card h2{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tt{flex:1;min-width:0;display:grid}
 .tt .time{font-size:13px;line-height:1.2}
@@ -270,7 +272,12 @@ body.big .toast{font-size:17px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const CAT={'도착':['#e7eef4','#0b3a5a'],'출발':['#e7eef4','#0b3a5a'],'점심':['#fff0e6','#c2541f'],'저녁':['#fff0e6','#c2541f'],'아침':['#fff0e6','#c2541f'],'디저트':['#fdeef2','#b13a62'],'카페':['#f1ecfb','#6a46b8'],'빵':['#f1ecfb','#6a46b8'],'구경':['#e6f4f8','#11718c'],'노을':['#fff4dc','#a0670a'],'사진':['#e6f4f8','#11718c'],'산책':['#e6f6ee','#1e7a4c'],'쇼핑':['#fdeef2','#b13a62'],'숙소':['#eef0f2','#44515b'],'포장':['#fff4dc','#a0670a'],'예약':['#e7eef4','#0b3a5a'],'야경':['#e9e6fb','#4a3fa8']};
+const GRP={'식당':['#fff0e6','#c2541f','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5M17 3c-2 0-3 2-3 5v5h3v8"/></svg>'],'카페·빵':['#f1ecfb','#6a46b8','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v3M12 3v3"/></svg>'],'소품샵':['#fdeef2','#b13a62','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'],'관광지':['#e6f4f8','#11718c','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>'],'숙소':['#eef0f2','#44515b','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7M3 13h18v5M21 18v-3"/><path d="M7 13v-3h6a3 3 0 0 1 3 3"/></svg>'],'기차역':['#e7eef4','#0b3a5a','<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="13" rx="3"/><path d="M6 10h12M9 19l-2 2M15 19l2 2"/><circle cx="9" cy="13" r=".5"/><circle cx="15" cy="13" r=".5"/></svg>']};
+const grpOf=s=>{const c=s.c||'',n=s.n||'';if(/카페|커피|산도|말차|스테이션|어바웃|빵|인절미/.test(n))return'카페·빵';if(/책방|상점|선물|기념품|소품/.test(n))return'소품샵';
+  if(['점심','저녁','아침','포장'].includes(c))return'식당';if(['카페','디저트','빵'].includes(c))return'카페·빵';if(c==='쇼핑')return'소품샵';
+  if(c==='숙소')return'숙소';if(c==='도착'||c==='출발')return'기차역';return'관광지'};
+const gchip=s=>{const g=grpOf(s),[b,f,i]=GRP[g];return `<span class="gchip" style="background:${b};color:${f}">${i}${g}</span>`};
+const CAT={'도착':['#e7eef4','#0b3a5a'],'출발':['#e7eef4','#0b3a5a'],'점심':['#fff0e6','#c2541f'],'저녁':['#fff0e6','#c2541f'],'아침':['#fff0e6','#c2541f'],'디저트':['#fdeef2','#b13a62'],'카페·빵':['#f1ecfb','#6a46b8'],'빵':['#f1ecfb','#6a46b8'],'구경':['#e6f4f8','#11718c'],'노을':['#fff4dc','#a0670a'],'사진':['#e6f4f8','#11718c'],'산책':['#e6f6ee','#1e7a4c'],'쇼핑':['#fdeef2','#b13a62'],'숙소':['#eef0f2','#44515b'],'포장':['#fff4dc','#a0670a'],'예약':['#e7eef4','#0b3a5a'],'야경':['#e9e6fb','#4a3fa8']};
 const D0=[
  [
   {n:'묵호역',t:'13:30',c:'도착',note:'도착! 숙소가 역 바로 옆이라 짐부터 맡기기',la:37.54673,lo:129.107726,q:'묵호역'},
@@ -338,7 +345,7 @@ function cards(){
   const S=D[day];
   rail.innerHTML=S.map((s,i)=>{const id=pid(day,i),nx=S[i+1];
     return `<article class="card${any(id)?' done':''}" data-i="${i}">
-      <div class="ch"><span class="no">${i+1}</span><div class="tt"><span class="time">${s.t}</span><h2>${esc(s.n)}</h2></div></div>
+      <div class="ch"><span class="no">${i+1}</span><div class="tt"><span class="time">${s.t}</span><h2>${esc(s.n)}</h2></div>${gchip(s)}</div>
       <div class="detail"><p>${esc(s.note)}</p>
       ${all(id).map(([w,v])=>`<div class="rv"><span class="st">${STAR(v.r)}</span>${esc(LBL[v.r]||'')}${v.txt?`<q>${esc(v.txt)}</q>`:''}</div>`).join('')}
       ${nx?`<div class="next">다음 · ${esc(nx.n)} — ${esc(nx.mv)}</div>`:`<div class="next">오늘 일정 끝</div>`}</div>
