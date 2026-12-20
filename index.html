@@ -112,6 +112,12 @@ body.route .rbar{display:grid}body.route .top{display:none}
 .rmode{display:flex;gap:6px;flex-wrap:wrap}
 .rmode button{min-height:38px;padding:0 14px;border-radius:999px;background:var(--soft);font-weight:700;font-size:14px}
 .rmode button[aria-pressed=true]{background:var(--blue);color:#fff}
+.rfrom{display:flex;gap:6px;align-items:center;background:var(--soft);border-radius:999px;padding:4px;width:max-content;max-width:100%}
+.rfrom span{font-size:13px;font-weight:700;color:var(--mute);padding:0 6px 0 8px}
+.rfrom button{min-height:34px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;color:var(--mute)}
+.rfrom button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.rfrom button:disabled{opacity:.35}
+body.big .rfrom span{font-size:16px}body.big .rfrom button{min-height:44px;font-size:17px}
 #rFollow{margin-left:auto;color:var(--blue);background:#eaf1ff}
 #rFollow.on{background:var(--blue);color:#fff}
 .toast{position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom) + 140px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
@@ -119,6 +125,7 @@ body.route .rbar{display:grid}body.route .top{display:none}
 </style>
 <div class="rbar" id="rbar" aria-live="polite">
   <div class="rtop"><div class="rinfo"><b id="rTime">경로 찾는 중…</b><span id="rFrom"></span></div><button class="rx" id="rClose" aria-label="길찾기 닫기">✕</button></div>
+  <div class="rfrom"><span>출발</span><button data-f="me" aria-pressed="true">내 위치</button><button data-f="prev" aria-pressed="false" id="fPrev">이전 장소</button></div>
   <div class="rmode"><button data-m="foot" aria-pressed="true">걸어서</button><button data-m="car" aria-pressed="false">차로</button><button id="rFollow">내 위치 따라가기</button></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -342,7 +349,7 @@ function onPos(p){const ll=[p.coords.latitude,p.coords.longitude],acc=p.coords.a
   else{meMk.setLatLng(ll);meAcc.setLatLng(ll).setRadius(acc)}
   locBtn.classList.add('on');
   if(wantCenter){wantCenter=false;map.closePopup();flyAt(ll)}else if(follow)map.panTo(ll);
-  if(rt&&rt.fromMe&&rt.last&&map.distance(ll,rt.last)>60)routeTo(rt.i,rt.mode,true)}
+  if(rt&&rt.fromMe&&rt.last&&map.distance(ll,rt.last)>60)routeTo(rt.i,rt.mode,true,'me')}
 function onErr(e){locBtn.classList.remove('on');if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;
   toast(e.code===1?'위치 권한을 허용해야 내 위치를 볼 수 있어요':'내 위치를 찾지 못했어요')}
 function startLoc(center){if(!navigator.geolocation){toast('이 브라우저는 위치를 지원하지 않아요');return}
@@ -352,16 +359,21 @@ locBtn.onclick=()=>startLoc(true);
 const waitMe=()=>new Promise(r=>{if(me)return r(me);let n=0;const k=setInterval(()=>{if(me||++n>16){clearInterval(k);r(me)}},500)});
 const fmtT=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+'분':Math.floor(m/60)+'시간 '+(m%60)+'분'};
 const fmtD=d=>d<1000?Math.round(d/10)*10+'m':(d/1000).toFixed(1)+'km';
-async function routeTo(i,mode,quiet){
+async function routeTo(i,mode,quiet,fsel){
   const S=D[day],to=S[i];if(!to)return;
   if(!quiet){map.closePopup();document.body.classList.add('route');$('rTime').textContent='경로 찾는 중…';$('rFrom').textContent=''}
-  startLoc(false);const pos=await waitMe();let from,fromName,fromMe=false;
-  if(pos&&map.distance([pos.la,pos.lo],[to.la,to.lo])<30000){from=pos;fromName='내 위치';fromMe=true}
-  else if(i>0){from=S[i-1];fromName=S[i-1].n}
-  else{$('rTime').textContent='출발 위치를 몰라요';$('rFrom').textContent='내 위치 권한을 허용하면 지금 위치에서 길을 찾아드려요';return}
+  if(!fsel)fsel=(rt&&rt.i===i&&rt.fsel)||'me';
+  if(i===0&&fsel==='prev')fsel='me';
+  $('fPrev').disabled=i===0;
+  document.querySelectorAll('.rfrom [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===fsel));
+  let from,fromName,fromMe=false;
+  if(fsel==='me'){startLoc(false);const pos=await waitMe();
+    if(!pos){rt={i,mode,fsel};$('rTime').textContent='내 위치를 찾지 못했어요';$('rFrom').textContent=i>0?'위치 권한을 허용하거나, 출발을 "이전 장소"로 바꿔보세요':'위치 권한을 허용해 주세요';if(rLayer){rLayer.remove();rLayer=null}return}
+    from=pos;fromName='내 위치';fromMe=true}
+  else{from=S[i-1];fromName=(i)+'번 '+S[i-1].n}
   if(!mode)mode=map.distance([from.la,from.lo],[to.la,to.lo])>2500?'car':'foot';
   document.querySelectorAll('.rmode [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
-  rt={i,mode,fromMe,last:fromMe?[from.la,from.lo]:null};
+  rt={i,mode,fsel,fromMe,last:fromMe?[from.la,from.lo]:null};
   const prof=mode==='car'?['routed-car','driving']:['routed-foot','foot'];
   try{const j=await (await fetch(`https://routing.openstreetmap.de/${prof[0]}/route/v1/${prof[1]}/${from.lo},${from.la};${to.lo},${to.la}?overview=full&geometries=geojson`)).json();
     if(!j.routes||!j.routes[0])throw 0;const r=j.routes[0],line=r.geometry.coordinates.map(c=>[c[1],c[0]]);
@@ -372,7 +384,8 @@ async function routeTo(i,mode,quiet){
   }catch(e){$('rTime').textContent='경로를 찾지 못했어요';$('rFrom').textContent='잠시 뒤 다시 눌러주세요'}}
 function routeOff(){document.body.classList.remove('route');rt=null;follow=false;$('rFollow').classList.remove('on');if(rLayer){rLayer.remove();rLayer=null}}
 $('rClose').onclick=()=>{routeOff();mark(true)};
-document.querySelector('.rmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&rt)routeTo(rt.i,b.dataset.m)});
+document.querySelector('.rmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&rt)routeTo(rt.i,b.dataset.m,false,rt.fsel)});
+document.querySelector('.rfrom').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b&&!b.disabled&&rt)routeTo(rt.i,null,false,b.dataset.f)});
 $('rFollow').onclick=()=>{follow=!follow;$('rFollow').classList.toggle('on',follow);if(follow)startLoc(true)};
 
 setDay(location.hash==='#day2'?1:0);
