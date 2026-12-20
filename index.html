@@ -51,21 +51,26 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .navb button:disabled{opacity:.4}
 .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 7vw 6px;scrollbar-width:none;overscroll-behavior-x:contain}
 .rail::-webkit-scrollbar{display:none}
-.card{flex:0 0 86vw;max-width:400px;scroll-snap-align:center;background:var(--card);border-radius:var(--r);padding:16px 16px 14px;box-shadow:var(--sh);display:grid;gap:8px}
+.card{flex:0 0 86vw;max-width:400px;scroll-snap-align:center;background:var(--card);border-radius:20px;padding:12px 12px 12px 14px;box-shadow:var(--sh);display:grid;gap:10px;align-content:start}
 @media(min-width:700px){.card{flex-basis:380px}.rail{padding-inline:calc(50vw - 190px)}}
 .ch{display:flex;align-items:center;gap:8px}
 .no{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
 .card.done .no{background:#f2a516}
 .time{font-weight:800;font-size:15px}
 .chip{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
-.card h2{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.02em}
+.card h2{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt{flex:1;min-width:0;display:grid}
+.tt .time{font-size:13px;line-height:1.2}
+.detail{display:none;gap:8px}
+body.expand .detail{display:grid}
+body.mini .rail{display:none}
 .rv{background:#fff7e6;border-radius:14px;padding:10px 12px;font-size:14px;color:#5a4410}
 .rv .st{color:#f2a516;font-size:16px;letter-spacing:1px;margin-right:6px}
 .rv q{quotes:none;display:block;margin-top:2px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card p{margin:0;font-size:15px;color:var(--mute);line-height:1.45}
 .next{font-size:13px;color:var(--deep);background:var(--soft);border-radius:12px;padding:8px 12px;font-weight:600}
-.acts{display:grid;grid-template-columns:1.5fr 1fr .8fr;gap:8px;margin-top:2px}
-.acts a,.acts button{min-height:46px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:15px}
+.acts{display:grid;grid-template-columns:1.4fr 1fr .9fr;gap:8px}
+.acts a,.acts button{min-height:42px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:15px}
 .acts a{background:var(--soft);color:var(--ink)}
 .acts .gob{background:var(--deep);color:#fff}
 .acts button{background:var(--soft);color:var(--ink)}
@@ -122,7 +127,9 @@ body.edopen .dim{opacity:1;pointer-events:auto}
 .locrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:8px 8px 8px 14px;font-size:14px;color:var(--mute)}
 .locrow button{min-height:40px;padding:0 14px;border-radius:12px;background:#fff;font-weight:700;font-size:14px;color:var(--deep)}
 #edDel.sure{background:#ffe3df;color:#c0392b}
-.acts .edb{background:var(--soft)}
+.acts .morb{background:var(--soft);font-size:14px}
+body.expand .acts .morb span::after{content:" 접기"}body.expand .acts .morb span{font-size:0}body.expand .acts .morb span::after{font-size:14px;content:"접기"}
+.navb .mini{font-size:13px!important;width:auto!important;padding:0 14px;border-radius:999px!important}
 .addb{width:100%;min-height:48px;border-radius:16px;border:2px dashed #cfd8de;font-weight:700;color:var(--deep);margin:4px 0 12px}
 .resetb{display:block;margin:14px auto 0;font-size:13px;color:var(--mute);text-decoration:underline;min-height:40px}
 .resetb.sure{color:#c0392b;font-weight:700}
@@ -147,6 +154,11 @@ body.route .rbar{display:grid}body.route .top{display:none}
 .toast{position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom) + 300px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .ml{display:flex;gap:6px;align-items:center}
+.count{white-space:nowrap}
+.ml .sync{font-size:0!important;width:32px;height:32px;padding:0!important;display:grid;place-items:center;overflow:hidden}
+.sync::before{margin:0!important}
+.navb{align-items:center;gap:6px!important}
+.navb .mini{white-space:nowrap;height:40px;background:var(--card);box-shadow:var(--sh);font-weight:700;color:var(--deep)}
 .sync{border:0;font:inherit;font-size:12px!important;cursor:pointer}
 .sync::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#b4bec6}
 .sync[data-s=on]::before{background:#2bb673}.sync[data-s=wait]::before{background:#f2a516}
@@ -188,7 +200,7 @@ body.route .rbar{display:grid}body.route .top{display:none}
 <div class="toast" id="toast"></div>
 <div class="bottom">
   <div class="meta"><div class="ml"><span class="count" id="count">1 / 13</span><button class="count sync" id="sync" data-s="off">저장소 미연결</button></div>
-    <div class="navb"><button id="locBtn" class="loc" aria-label="내 위치 보기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="prev" aria-label="이전 장소">‹</button><button id="next" aria-label="다음 장소">›</button></div></div>
+    <div class="navb"><button id="miniBtn" class="mini" aria-pressed="false">카드 접기</button><button id="locBtn" class="loc" aria-label="내 위치 보기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="prev" aria-label="이전 장소">‹</button><button id="next" aria-label="다음 장소">›</button></div></div>
   <div class="rail" id="rail"></div>
 </div>
 
@@ -198,9 +210,7 @@ body.route .rbar{display:grid}body.route .top{display:none}
     <div class="shr"><h2 id="shTitle">1일차 전체 일정</h2><button class="x" id="close" aria-label="닫기">✕</button></div>
     <div class="stats" id="stats"></div></div>
   <div class="sb">
-    <button class="addb" id="addPlace">+ 장소 추가</button>
-    <ol class="tl" id="tl"></ol>
-    <button class="resetb" id="resetPlan">원래 일정으로 되돌리기</button>
+        <ol class="tl" id="tl"></ol>
     <div class="tips"><h3>알아두면 좋은 것</h3><ul>
       <li>스카이밸리는 겨울 17시까지, 매표 16:30 마감. 해랑전망대는 21시까지 무료라 야경으로.</li>
       <li>문어닭강정 20시 마감, 동백식당 20시 마감. 강정은 낮에 전화로 포장 예약해 두면 안전해요.</li>
@@ -303,14 +313,13 @@ const botH=()=>innerHeight-document.querySelector('.bottom').getBoundingClientRe
 
 function cards(){
   const S=D[day];
-  rail.innerHTML=S.map((s,i)=>{const id=pid(day,i),me=WHO&&RV[id]&&RV[id][WHO],nx=S[i+1];
+  rail.innerHTML=S.map((s,i)=>{const id=pid(day,i),nx=S[i+1];
     return `<article class="card${any(id)?' done':''}" data-i="${i}">
-      <div class="ch"><span class="no">${i+1}</span><span class="time">${s.t}</span>${chip(s.c)}</div>
-      <h2>${esc(s.n)}</h2><p>${esc(s.note)}</p>
+      <div class="ch"><span class="no">${i+1}</span><div class="tt"><span class="time">${s.t}</span><h2>${esc(s.n)}</h2></div>${chip(s.c)}</div>
+      <div class="detail"><p>${esc(s.note)}</p>
       ${all(id).map(([w,v])=>`<div class="rv"><span class="st">${STAR(v.r)}</span>${esc(LBL[v.r]||'')}${v.txt?`<q>${esc(v.txt)}</q>`:''}</div>`).join('')}
-      ${nx?`<div class="next">다음 · ${esc(nx.n)} — ${esc(nx.mv)}</div>`:`<div class="next">오늘 일정 끝</div>`}
-      <div class="acts"><button data-i="${i}" class="gob">길찾기</button><a href="${nav(s)}" target="_blank" rel="noopener">네이버</a>
-      <button data-i="${i}" class="edb">편집</button></div></article>`}).join('');
+      ${nx?`<div class="next">다음 · ${esc(nx.n)} — ${esc(nx.mv)}</div>`:`<div class="next">오늘 일정 끝</div>`}</div>
+      <div class="acts"><button data-i="${i}" class="gob">길찾기</button><a href="${nav(s)}" target="_blank" rel="noopener">네이버</a><button class="morb" aria-label="자세히 보기"><span>자세히</span></button></div></article>`}).join('');
 }
 function sheet(){
   const S=D[day];
@@ -402,7 +411,8 @@ function push(op){apply(op);Q.push(op);sv(QK,Q);sv(CK,RV);rvClose();refresh();sy
 $('rvSave').onclick=()=>{const w=whoIn.value.trim();if(!rvR||!w)return;WHO=w;sv(WK,w);const n=new Date(),s=D[day][rvI],id=pid(day,rvI);
   push({action:'save',key:id+'_'+w,id,date:day?'12/18':'12/17',place:s.n,who:w,r:rvR,txt:$('rvTxt').value.trim(),at:(n.getMonth()+1)+'/'+n.getDate()+' '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')})};
 $('rvDel').onclick=()=>{const w=whoIn.value.trim(),id=pid(day,rvI);push({action:'delete',key:id+'_'+w,id,who:w})};
-rail.addEventListener('click',e=>{const ed=e.target.closest('button.edb');if(ed)edOpen(+ed.dataset.i)});
+rail.addEventListener('click',e=>{if(e.target.closest('.morb')){document.body.classList.toggle('expand');setTimeout(fly,50)}});
+$('miniBtn').onclick=()=>{const on=document.body.classList.toggle('mini');$('miniBtn').textContent=on?'카드 펼치기':'카드 접기';$('miniBtn').setAttribute('aria-pressed',on);setTimeout(fly,50)};
 /* 내 위치 + 길찾기 */
 const toastEl=$('toast');let tT;function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),2600)}
 let me=null,meMk=null,meAcc=null,watchId=null,follow=false,wantCenter=false;
@@ -479,9 +489,6 @@ $('edSave').onclick=()=>{const n=$('edN').value.trim(),t=$('edT').value;
   D[day].sort((a,b)=>a.t.localeCompare(b.t));act=D[day].indexOf(x);edClose();savePlan();go(act,true)};
 $('edDel').onclick=()=>{const d=$('edDel');if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='한 번 더 누르면 삭제';return}
   D[day].splice(edI,1);act=Math.max(0,Math.min(act,D[day].length-1));edClose();savePlan();if(D[day].length)go(act,true)};
-$('addPlace').onclick=()=>{open(false);setTimeout(edNew,250)};
-$('resetPlan').onclick=()=>{const b=$('resetPlan');if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='한 번 더 누르면 원래 일정으로 돌아가요';return}
-  b.classList.remove('sure');b.textContent='원래 일정으로 되돌리기';D=clone(D0);act=0;open(false);savePlan();setDay(day)};
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&+b.dataset.d!==day)setDay(+b.dataset.d)});
 $('prev').onclick=()=>go(act-1,true);$('next').onclick=()=>go(act+1,true);
 const open=v=>document.body.classList.toggle('open',v);
