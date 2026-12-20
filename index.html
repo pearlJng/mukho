@@ -86,8 +86,9 @@ body.big .tour .tip h3{font-size:27px}body.big .tour .tip p{font-size:20px}body.
 </header>
 
 <style>
-.mk{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25);transition:transform .2s}
-.mk.on{background:var(--deep);transform:scale(1.3)}
+.mk{width:32px;height:32px;border-radius:50%;background:#aeb8c3;color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform .2s,background .2s}
+.mk.on{background:var(--blue);transform:scale(1.35);box-shadow:0 4px 14px rgba(30,107,255,.45);position:relative;z-index:5}
+body.route .mk.keep{background:var(--blue)}
 .me{width:18px;height:18px;border-radius:50%;background:var(--blue);border:3px solid #fff;animation:pulse 2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(30,107,255,.45)}70%{box-shadow:0 0 0 16px rgba(30,107,255,0)}100%{box-shadow:0 0 0 0 rgba(30,107,255,0)}}
 .pop .leaflet-popup-content-wrapper{border-radius:20px;padding:0;box-shadow:var(--sh)}
@@ -333,7 +334,7 @@ function popHtml(s,i,full){const g=grpOf(s),rv=revs(s)[0];
 function draw(fit){
   const S=D[day];if(layer)layer.remove();layer=L.layerGroup().addTo(map);
   for(let i=1;i<S.length;i++){const tx=S[i].m==='taxi';
-    L.polyline([[S[i-1].la,S[i-1].lo],[S[i].la,S[i].lo]],{color:tx?'#0d4bd1':'#1e6bff',weight:3,opacity:.5,dashArray:tx?'2 8':null,lineCap:'round',className:'trip-line'}).addTo(layer)}
+    L.polyline([[S[i-1].la,S[i-1].lo],[S[i].la,S[i].lo]],{color:tx?'#7f8d9b':'#97a4b1',weight:3,opacity:.7,dashArray:tx?'2 8':null,lineCap:'round',className:'trip-line'}).addTo(layer)}
   const z=big?40:32;
   marks=S.map((s,i)=>{const m=L.marker([s.la,s.lo],{icon:L.divIcon({className:'',html:`<div class="mk">${i+1}</div>`,iconSize:[z,z],iconAnchor:[z/2,z/2]}),zIndexOffset:i}).addTo(layer);
     m.on('click',()=>go(i,true));return m});
