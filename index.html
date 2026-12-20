@@ -13,7 +13,7 @@
 :root{--deep:#0d4bd1;--acc:#1e6bff;--blue:#1e6bff;--ink:#13212b;--mute:#6b7a85;--line:#e9edf0;--soft:#f3f5f7;--sh:0 8px 24px rgba(13,40,90,.14)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden}
-body{color:var(--ink);font:16px/1.45 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;background:#e8eef2}
+body{word-break:keep-all;overflow-wrap:break-word;color:var(--ink);font:16px/1.45 Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;background:#e8eef2}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 a{color:inherit;text-decoration:none}
 button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -47,6 +47,24 @@ svg{display:block;flex:none}
 .rb.big .c{font-weight:800;font-size:17px}
 .rb.big[aria-pressed=true] .c{background:var(--acc);color:#fff}
 body.big .rb small{font-size:13px}
+.tour{position:fixed;inset:0;z-index:50}
+.tour[hidden]{display:none}
+.tour .hole{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(10,20,35,.62);transition:all .35s ease;pointer-events:none}
+.tour .hole::after{content:"";position:absolute;inset:-4px;border-radius:20px;border:2.5px solid #fff;animation:tp 1.6s infinite}
+@keyframes tp{50%{inset:-9px;opacity:.4}}
+.tour .tip{position:absolute;left:16px;right:16px;background:#fff;border-radius:20px;padding:22px 20px 16px;box-shadow:0 12px 32px rgba(0,0,0,.25);transition:top .35s ease}
+.tour .tip{word-break:keep-all;overflow-wrap:break-word}
+.tour .tip p,.tour .tip h3{text-wrap:pretty}
+.tour .tip small{font-size:15px;font-weight:800;color:var(--blue)}
+.tour .tip h3{margin:6px 0 8px;font-size:23px;letter-spacing:-.02em}
+.tour .tip p{white-space:pre-line;margin:0;font-size:17px;line-height:1.55;color:#3a4651}
+.tour .tb{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:14px}
+.tour .tb button{min-height:52px;border-radius:12px;font-weight:700;font-size:17px}
+.tour .tb .skip{border:1.5px solid var(--line);color:var(--mute);background:#fff}
+.tour .tb .next{background:var(--blue);color:#fff}
+.tour .dots{display:flex;gap:5px;margin-top:12px;justify-content:center}
+.tour .dots i{width:6px;height:6px;border-radius:50%;background:#d5dde6}.tour .dots i.on{width:18px;border-radius:3px;background:var(--blue)}
+body.big .tour .tip h3{font-size:27px}body.big .tour .tip p{font-size:20px}body.big .tour .tb button{min-height:58px;font-size:19px}body.big .tour .tip small{font-size:17px}
 </style>
 <header class="top">
   <div class="dwrap">
@@ -157,6 +175,7 @@ body.route .mk:not(.keep){opacity:.35}
   <div class="rmode"><button data-m="foot" aria-pressed="true">걸어서</button><button data-m="car" aria-pressed="false">차로</button><button id="rGo">안내 시작</button></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="tour" id="tour" hidden><div class="hole" id="tHole"></div><div class="tip" id="tTip"><small id="tStep"></small><h3 id="tTitle"></h3><p id="tDesc"></p><div class="tb"><button class="skip" id="tSkip">건너뛰기</button><button class="next" id="tNext">다음</button></div></div></div>
 
 <style>
 .dim{position:fixed;inset:0;z-index:9;background:rgba(10,25,35,.35);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -255,7 +274,7 @@ const D0=[
   {n:'묵호역',t:'17:50',c:'출발',note:'대합실에서 파닭김밥으로 저녁. 19:11 자유석이라 18:40쯤 승강장에 미리 가서 기다리기',la:37.54673,lo:129.107726,m:'walk',mv:'걸어서 7분'}
  ]
 ];
-const IMGS=[["묵호역", "11636581", "https://ldb-phinf.pstatic.net/20150831_201/1441010245740fFR6t_JPEG/116151564626086_0.jpg"], ["넘버25", "1571503146", ""], ["거동탕수육", "76482986", "https://ldb-phinf.pstatic.net/20230721_253/1689868412342qOmiH_JPEG/92ea90bc-ebdd-42fb-88bf-131fec162fff.jpg"], ["논골담길", "38321992", "https://ldb-phinf.pstatic.net/20150901_109/1441045675704BOz0f_JPEG/13491751_0.jpg"], ["등대그집", "38712059", "https://ldb-phinf.pstatic.net/20250225_5/1740434387122hKNN1_JPEG/1000054040.jpg"], ["스카이밸리", "1507627146", ""], ["어달", "13491975", "https://ldb-phinf.pstatic.net/20150901_296/1441045711601OEaRI_JPEG/157155536972000_0.jpg"], ["오순도순", "2083466063", "https://ldb-phinf.pstatic.net/20260416_300/1776305419529v26fi_JPEG/1000047335.jpg"], ["문어닭강정", "1336818654", "https://ldb-phinf.pstatic.net/20260815_225/1786759114717cVDKt_JPEG/14574.jpg"], ["오뚜기", "15420042", "https://ldb-phinf.pstatic.net/20170113_145/14842714564589VQ7b_JPEG/1.jpg"], ["카라멜", "1687197581", "https://ldb-phinf.pstatic.net/20240114_25/1705201507542uocvP_JPEG/6-min.jpg"], ["라운드어바웃", "1344427540", "https://ldb-phinf.pstatic.net/20250417_250/1744816385583HpVnW_JPEG/1000017520.jpg"], ["잔잔하게", "1889270968", "https://ldb-phinf.pstatic.net/20211018_209/1634524969241WAbss_JPEG/PXa0GJPsM5KK9OFhenhlwtEM.jpg"], ["묘한", "1335857030", "https://ldb-phinf.pstatic.net/20260801_101/1785553004457SsFEx_JPEG/IMG_2361.jpg"], ["연필뮤지엄", "1334996826", "https://pup-review-phinf.pstatic.net/MjAyNjEwMzFfNjIg/MDAxNzkzNDUxOTgxNjky.gwvvwfYz_oN1FesOJ9EV15uYy72HJoitAILTTpiOv7Qg.HchuWRX_SqrOPCxgkGlLC-dQuh2RI60qO95ZqWQQ6aAg.JPEG/FABD394B-68F6-4F10-8DBB-39C5512F797E.jpeg"], ["끼룩", "1093585634", ""], ["이미크", "2060701786", "https://ldb-phinf.pstatic.net/20261106_105/1793933334927hvXm6_JPEG/IMG_3955.jpg"], ["파닭김밥", "2021699140", "https://ldb-phinf.pstatic.net/20251010_134/1760076189586UFugn_JPEG/IMG_9536.jpeg"], ["찐빵", "38280774", "https://ldb-phinf.pstatic.net/20250211_116/17392389630665fVv9_JPEG/b_jc2Ud018svcuertiqiucawd_1g359p.jpeg"], ["조개빵", "1923333011", "https://ldb-phinf.pstatic.net/20240828_89/1724826987475brpJw_JPEG/KakaoTalk_20240530_180754798_13.jpg"], ["묵호항", "13491751", "https://ldb-phinf.pstatic.net/20150901_109/1441045675704BOz0f_JPEG/13491751_0.jpg"]];
+const IMGS=[["묵호역", "11636581", "https://ldb-phinf.pstatic.net/20150831_201/1441010245740fFR6t_JPEG/116151564626086_0.jpg"], ["넘버25", "1571503146", "https://ldb-phinf.pstatic.net/20260901_224/1788230403370GGriI_JPEG/aa6a9c04cafb5be71d05af46115d824d_38WZkpoh_0c32f67926dd276f2907dc0d1838d11b33c206.jpg"], ["거동탕수육", "76482986", "https://ldb-phinf.pstatic.net/20230721_253/1689868412342qOmiH_JPEG/92ea90bc-ebdd-42fb-88bf-131fec162fff.jpg"], ["논골담길", "38321992", "https://ldb-phinf.pstatic.net/20150901_109/1441045675704BOz0f_JPEG/13491751_0.jpg"], ["등대그집", "38712059", "https://ldb-phinf.pstatic.net/20250225_5/1740434387122hKNN1_JPEG/1000054040.jpg"], ["스카이밸리", "1507627146", "https://ldb-phinf.pstatic.net/20250109_196/1736391277977J7aPg_JPEG/KakaoTalk_20250101_081420917_08.jpg"], ["어달", "13491975", "https://ldb-phinf.pstatic.net/20150901_296/1441045711601OEaRI_JPEG/157155536972000_0.jpg"], ["오순도순", "2083466063", "https://ldb-phinf.pstatic.net/20260416_300/1776305419529v26fi_JPEG/1000047335.jpg"], ["문어닭강정", "1336818654", "https://ldb-phinf.pstatic.net/20260815_225/1786759114717cVDKt_JPEG/14574.jpg"], ["오뚜기", "15420042", "https://ldb-phinf.pstatic.net/20170113_145/14842714564589VQ7b_JPEG/1.jpg"], ["카라멜", "1687197581", "https://ldb-phinf.pstatic.net/20240114_25/1705201507542uocvP_JPEG/6-min.jpg"], ["라운드어바웃", "1344427540", "https://ldb-phinf.pstatic.net/20250417_250/1744816385583HpVnW_JPEG/1000017520.jpg"], ["잔잔하게", "1889270968", "https://ldb-phinf.pstatic.net/20211018_209/1634524969241WAbss_JPEG/PXa0GJPsM5KK9OFhenhlwtEM.jpg"], ["묘한", "1335857030", "https://ldb-phinf.pstatic.net/20260801_101/1785553004457SsFEx_JPEG/IMG_2361.jpg"], ["연필뮤지엄", "1334996826", "https://pup-review-phinf.pstatic.net/MjAyNjEwMzFfNjIg/MDAxNzkzNDUxOTgxNjky.gwvvwfYz_oN1FesOJ9EV15uYy72HJoitAILTTpiOv7Qg.HchuWRX_SqrOPCxgkGlLC-dQuh2RI60qO95ZqWQQ6aAg.JPEG/FABD394B-68F6-4F10-8DBB-39C5512F797E.jpeg"], ["끼룩", "1093585634", "https://ldb-phinf.pstatic.net/20220416_25/1650085696041MR0m0_JPEG/%B3%A2%B7%E8%BB%F3%C1%A12.jpg"], ["이미크", "2060701786", "https://ldb-phinf.pstatic.net/20261106_105/1793933334927hvXm6_JPEG/IMG_3955.jpg"], ["파닭김밥", "2021699140", "https://ldb-phinf.pstatic.net/20251010_134/1760076189586UFugn_JPEG/IMG_9536.jpeg"], ["찐빵", "38280774", "https://ldb-phinf.pstatic.net/20250211_116/17392389630665fVv9_JPEG/b_jc2Ud018svcuertiqiucawd_1g359p.jpeg"], ["조개빵", "1923333011", "https://ldb-phinf.pstatic.net/20240828_89/1724826987475brpJw_JPEG/KakaoTalk_20240530_180754798_13.jpg"], ["묵호항", "13491751", "https://ldb-phinf.pstatic.net/20150901_109/1441045675704BOz0f_JPEG/13491751_0.jpg"]];
 const API='https://script.google.com/macros/s/AKfycbzeEZWkkaeaOx7_I4H2eIN1cdnLrTQHvJg6ZruVGrMJxiCoDc6Ol7T5dfQEXPeQJCxQbg/exec';
 const BASE='v7';
 D0.forEach((S,d)=>S.forEach((x,i)=>x.u='d'+(d+1)+'s'+(i+1)));
@@ -444,6 +463,29 @@ $('rGo').onclick=()=>{if(!rt)return;if(navOn){setNav(false);if(rLayer)map.fitBou
 
 setDay(location.hash==='#day2'?1:0);
 setTimeout(()=>{map.invalidateSize();draw(true);mark(false)},300);
+/* 처음 안내 */
+const TOUR=[
+ {sel:'#dayBtn',t:'날짜 바꾸기',d:'여기를 누르면 1일차와 2일차 일정을\n바꿔 볼 수 있어요.'},
+ {sel:'.card.on',t:'장소 카드',d:'옆으로 넘기면 지도가 그 장소로 이동해요.\n카드를 누르면 설명과 후기가 떠요.'},
+ {sel:'.pp .go',t:'길찾기',d:'내 위치나 이전 장소에서 가는 길을\n지도에 바로 그려줘요.\n내 위치에서 출발하면 따라가며 안내해요.',pre:()=>{if(!map.hasLayer(pop))go(act,true)}},
+ {sel:'.rbtns',t:'오른쪽 위 버튼',d:'내 위치 보기, 전체 일정 한눈에 보기,\n글씨 크게 보기를 할 수 있어요.',pre:()=>map.closePopup()}];
+let tI=0;
+function tourShow(){const st=TOUR[tI];if(st.pre)st.pre();
+ setTimeout(()=>{const el=document.querySelector(st.sel);if(!el){tourNext();return}
+  const r=el.getBoundingClientRect(),pd=6,h=$('tHole');
+  Object.assign(h.style,{left:r.left-pd+'px',top:r.top-pd+'px',width:r.width+pd*2+'px',height:r.height+pd*2+'px'});
+  $('tStep').textContent=(tI+1)+' / '+TOUR.length;$('tTitle').textContent=st.t;$('tDesc').textContent=st.d;
+  $('tNext').textContent=tI===TOUR.length-1?'시작하기':'다음';$('tSkip').hidden=tI===TOUR.length-1;
+  $('tSkip').parentNode.style.gridTemplateColumns=tI===TOUR.length-1?'1fr':'';
+
+  const tip=$('tTip'),th=tip.offsetHeight,below=innerHeight-r.bottom-pd-16>=th+20;
+  tip.style.top=(below?r.bottom+pd+16:r.top-pd-16-th)+'px'},st.pre?650:50)}
+function tourNext(){tI++;if(tI>=TOUR.length)tourEnd();else tourShow()}
+function tourEnd(){$('tour').hidden=true;map.closePopup();sv('mukho-tour',true)}
+function tourStart(){tI=0;$('tour').hidden=false;tourShow()}
+$('tNext').onclick=e=>{e.stopPropagation();tourNext()};$('tSkip').onclick=e=>{e.stopPropagation();tourEnd()};
+$('tour').addEventListener('click',e=>{if(!e.target.closest('.tip'))tourNext()});
+if(!ld('mukho-tour',false)||location.search.includes('tour'))setTimeout(tourStart,1200);
 load();
 }
 </script>
