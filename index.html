@@ -77,7 +77,10 @@ svg{display:block;flex:none}
 .pp .meta span{display:inline-flex;gap:4px;align-items:center}
 .pp p{margin:8px 0 0!important;font-size:14px;color:var(--ink);line-height:1.45}
 .pp .rv{margin-top:8px;background:#fff7e6;border-radius:12px;padding:8px 10px;font-size:13px;color:#5a4410}
-.pp .rv span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pp .rv span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.pp .rv.full span{display:block;-webkit-line-clamp:unset}
+.pp .rv .more{display:block;margin-top:6px;font-size:13px;font-weight:700;color:#8a5a00;text-decoration:underline;min-height:28px}
+body.big .pp .rv .more{font-size:16px;min-height:36px}
 .pp .rv i{font-style:normal;color:#f2a516;margin-right:4px}
 .pp .pb{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:12px}
 .pp .pb a,.pp .pb button{min-height:44px;border-radius:999px;display:grid;place-items:center;font-weight:700;font-size:15px}
@@ -279,9 +282,9 @@ function sheet(){
   tl.innerHTML=S.map((s,i)=>{const rv=revs(s)[0];
     return `<li>${thumb(s,i,'th tt')}<button data-i="${i}"><small>${esc(s.t)} · ${grpOf(s)}</small><b>${esc(s.n)}</b>${rv?`<em><i>${STAR(rv.r)}</i> ${esc(rv.txt||'')}</em>`:''}</button>${S[i+1]?`<div class="leg">↓ ${esc(S[i+1].mv||'')}</div>`:''}</li>`}).join('');
 }
-function popHtml(s,i){const g=grpOf(s),rv=revs(s)[0];
+function popHtml(s,i,full){const g=grpOf(s),rv=revs(s)[0];
   return `<div class="pp"><b>${esc(s.n)}</b><div class="meta"><span>${CLOCK}${esc(s.t)}</span><span style="color:${GCOL[g]};font-weight:700">${icon(g)}${g}</span></div>
-  ${s.note?`<p>${esc(s.note)}</p>`:''}${rv?`<div class="rv"><span><i>${STAR(rv.r)}</i>${esc(rv.txt||'')}</span></div>`:''}
+  ${s.note?`<p>${esc(s.note)}</p>`:''}${rv?`<div class="rv${full?' full':''}"><span><i>${STAR(rv.r)}</i>${esc(rv.txt||'')}</span>${(rv.txt||'').length>45?`<button class="more">${full?'접기':'전체 보기'}</button>`:''}</div>`:''}
   <div class="pb"><a href="${nav(s)}" target="_blank" rel="noopener">네이버</a><button class="go" data-i="${i}">길찾기</button></div></div>`}
 function draw(fit){
   const S=D[day];if(layer)layer.remove();layer=L.layerGroup().addTo(map);
@@ -323,7 +326,8 @@ rail.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{if(Date.no
   [...rail.children].forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});
   if(best!==act)go(best,false)},120)},{passive:true});
 rail.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)go(+c.dataset.i,true)});
-document.addEventListener('click',e=>{const g=e.target.closest('.pp .go');if(g){routeTo(+g.dataset.i)}});
+document.addEventListener('click',e=>{const g=e.target.closest('.pp .go');if(g){routeTo(+g.dataset.i)}
+  const mo=e.target.closest('.pp .more');if(mo){const f=!mo.closest('.rv').classList.contains('full');pop.setContent(popHtml(D[day][act],act,f))}});
 const dm=$('dmenu');
 $('dayBtn').onclick=()=>{const o=dm.hidden;dm.hidden=!o;$('dayBtn').setAttribute('aria-expanded',o)};
 dm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dm.hidden=true;$('dayBtn').setAttribute('aria-expanded',false);if(+b.dataset.d!==day)setDay(+b.dataset.d)});
