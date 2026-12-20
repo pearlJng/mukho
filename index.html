@@ -44,10 +44,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 
 /* bottom cards */
 .bottom{position:fixed;z-index:5;left:0;right:0;bottom:0;padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
-.meta{display:flex;justify-content:space-between;align-items:center;padding:0 18px 8px}
+.meta{display:flex;justify-content:flex-end;align-items:center;padding:0 18px 8px}
 .count{background:rgba(255,255,255,.92);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;box-shadow:var(--sh)}
 .navb{display:flex;gap:8px}
-.navb button{width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--sh);font-size:20px;font-weight:700;color:var(--deep)}
+.navb button{width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--sh);font-size:20px;font-weight:700;color:var(--deep);display:grid;place-items:center}
 .navb button:disabled{opacity:.4}
 .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 7vw 6px;scrollbar-width:none;overscroll-behavior-x:contain}
 .rail::-webkit-scrollbar{display:none}
@@ -153,6 +153,29 @@ body.route .rbar{display:grid}body.route .top{display:none}
 #rFollow.on{background:#1e6bff;color:#fff}
 .toast{position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom) + 300px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+.hb{display:flex;gap:6px;flex:none}
+.bigbtn{height:44px;padding:0 12px;border-radius:14px;background:var(--soft);font-weight:700;font-size:14px;color:var(--deep)}
+.bigbtn[aria-pressed=true]{background:var(--acc);color:#fff}
+body.big .title h1{font-size:24px}body.big .title p{font-size:16px}
+body.big .bigbtn,body.big .allbtn{height:52px;font-size:17px}
+body.big .seg button{min-height:54px;font-size:19px}
+body.big .card h2{font-size:22px;white-space:normal}
+body.big .tt .time{font-size:17px}
+body.big .no{width:42px;height:42px;font-size:19px}
+body.big .card p,body.big .rv,body.big .rv q{font-size:18px}
+body.big .next{font-size:16px}
+body.big .acts a,body.big .acts button{min-height:54px;font-size:18px}
+body.big .navb button{width:54px;height:54px}
+body.big .navb .mini{height:50px;font-size:16px!important}
+body.big .mk{width:38px;height:38px;font-size:17px}
+body.big .lbl{font-size:17px!important;padding:7px 14px!important}
+body.big .sh h2{font-size:26px}
+body.big .tl b{font-size:20px}body.big .tl small,body.big .tl .leg{font-size:16px}body.big .tl em{font-size:16px}
+body.big .tl .dot{width:38px;height:38px;font-size:16px}
+body.big .tips{font-size:17px}body.big .tips ul{font-size:17px}body.big .tips h3{font-size:20px}
+body.big .rinfo b{font-size:24px}body.big .rinfo span{font-size:16px}body.big .rmode button{min-height:48px;font-size:17px}
+body.big .rx{width:48px;height:48px}
+body.big .toast{font-size:17px}
 .ml{display:flex;gap:6px;align-items:center}
 .count{white-space:nowrap}
 .ml .sync{font-size:0!important;width:32px;height:32px;padding:0!important;display:grid;place-items:center;overflow:hidden}
@@ -184,12 +207,12 @@ body.route .rbar{display:grid}body.route .top{display:none}
 
 <div class="top">
   <div class="title">
-    <div><h1>묵호 1박 2일</h1><p>1일차 13:30 도착 · 2일차 19:11 출발</p></div>
-    <button class="allbtn" id="openAll">전체 일정</button>
+    <div><h1>묵호 1박 2일</h1></div>
+    <div class="hb"><button class="bigbtn" id="bigBtn" aria-pressed="false">큰 글씨</button><button class="allbtn" id="openAll">전체 일정</button></div>
   </div>
   <div class="seg" role="tablist">
-    <button role="tab" data-d="0" aria-selected="true">1일차<small>항구 · 등대 · 어달</small></button>
-    <button role="tab" data-d="1" aria-selected="false">2일차<small>책방 · 소품샵 · 시장</small></button>
+    <button role="tab" data-d="0" aria-selected="true">1일차</button>
+    <button role="tab" data-d="1" aria-selected="false">2일차</button>
   </div>
 </div>
 
@@ -199,16 +222,15 @@ body.route .rbar{display:grid}body.route .top{display:none}
 </div>
 <div class="toast" id="toast"></div>
 <div class="bottom">
-  <div class="meta"><div class="ml"><span class="count" id="count">1 / 13</span><button class="count sync" id="sync" data-s="off">저장소 미연결</button></div>
-    <div class="navb"><button id="miniBtn" class="mini" aria-pressed="false">카드 접기</button><button id="locBtn" class="loc" aria-label="내 위치 보기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="prev" aria-label="이전 장소">‹</button><button id="next" aria-label="다음 장소">›</button></div></div>
+  <div class="meta"><span id="count" hidden></span><span id="sync" hidden></span>
+    <div class="navb"><button id="miniBtn" class="mini" aria-pressed="false">카드 접기</button><button id="locBtn" class="loc" aria-label="내 위치 보기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><button id="prev" aria-label="이전 장소"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="next" aria-label="다음 장소"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
   <div class="rail" id="rail"></div>
 </div>
 
 <div class="dim" id="dim"></div>
 <section class="sheet" id="sheet" aria-label="전체 일정">
   <div class="sh"><div class="grab"></div>
-    <div class="shr"><h2 id="shTitle">1일차 전체 일정</h2><button class="x" id="close" aria-label="닫기">✕</button></div>
-    <div class="stats" id="stats"></div></div>
+    <div class="shr"><h2 id="shTitle">1일차 전체 일정</h2><button class="x" id="close" aria-label="닫기">✕</button></div><div id="stats" hidden></div></div>
   <div class="sb">
         <ol class="tl" id="tl"></ol>
     <div class="tips"><h3>알아두면 좋은 것</h3><ul>
@@ -298,6 +320,7 @@ const LBL=['','별로였어요','그저 그랬어요','괜찮았어요','좋았�
 const pid=(d,i)=>D[d][i].u;
 const all=id=>Object.entries(RV[id]||{});
 const any=id=>all(id).length>0;
+let big=ld('mukho-big',false);if(big)document.body.classList.add('big');
 let day=0,act=0,layer=null,marks=[],lock=0;
 const $=id=>document.getElementById(id);
 const rail=$('rail'),tl=$('tl');
@@ -315,7 +338,7 @@ function cards(){
   const S=D[day];
   rail.innerHTML=S.map((s,i)=>{const id=pid(day,i),nx=S[i+1];
     return `<article class="card${any(id)?' done':''}" data-i="${i}">
-      <div class="ch"><span class="no">${i+1}</span><div class="tt"><span class="time">${s.t}</span><h2>${esc(s.n)}</h2></div>${chip(s.c)}</div>
+      <div class="ch"><span class="no">${i+1}</span><div class="tt"><span class="time">${s.t}</span><h2>${esc(s.n)}</h2></div></div>
       <div class="detail"><p>${esc(s.note)}</p>
       ${all(id).map(([w,v])=>`<div class="rv"><span class="st">${STAR(v.r)}</span>${esc(LBL[v.r]||'')}${v.txt?`<q>${esc(v.txt)}</q>`:''}</div>`).join('')}
       ${nx?`<div class="next">다음 · ${esc(nx.n)} — ${esc(nx.mv)}</div>`:`<div class="next">오늘 일정 끝</div>`}</div>
@@ -337,7 +360,7 @@ function draw(fit){
     L.polyline([[S[i-1].la,S[i-1].lo],[S[i].la,S[i].lo]],{color:tx?'#0b3a5a':'#ff6f59',weight:4,opacity:.8,dashArray:tx?'2 9':null,lineCap:'round'}).addTo(layer);
   }
   marks=S.map((s,i)=>{
-    const m=L.marker([s.la,s.lo],{icon:L.divIcon({className:'',html:`<div class="mk${any(pid(day,i))?' done':''}">${i+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]}),zIndexOffset:i}).addTo(layer);
+    const m=L.marker([s.la,s.lo],{icon:L.divIcon({className:'',html:`<div class="mk${any(pid(day,i))?' done':''}">${i+1}</div>`,iconSize:big?[38,38]:[30,30],iconAnchor:big?[19,19]:[15,15]}),zIndexOffset:i}).addTo(layer);
     m.on('click',()=>go(i,true));return m});
   if(fit&&S.length)map.fitBounds(L.latLngBounds(S.map(s=>[s.la,s.lo])),{paddingTopLeft:[30,topH()+20],paddingBottomRight:[30,botH()+20],maxZoom:16});
 }
@@ -492,7 +515,10 @@ $('edDel').onclick=()=>{const d=$('edDel');if(!d.classList.contains('sure')){d.c
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&+b.dataset.d!==day)setDay(+b.dataset.d)});
 $('prev').onclick=()=>go(act-1,true);$('next').onclick=()=>go(act+1,true);
 const open=v=>document.body.classList.toggle('open',v);
-$('openAll').onclick=()=>open(true);$('close').onclick=()=>open(false);$('dim').onclick=()=>{open(false);rvClose();edClose()};
+$('openAll').onclick=()=>open(true);
+function setBig(v){big=v;document.body.classList.toggle('big',v);$('bigBtn').setAttribute('aria-pressed',v);$('bigBtn').textContent=v?'기본 글씨':'큰 글씨';sv('mukho-big',v);if(map){draw(false);mark();setTimeout(fly,60)}}
+$('bigBtn').onclick=()=>setBig(!big);
+$('bigBtn').setAttribute('aria-pressed',big);$('bigBtn').textContent=big?'기본 글씨':'큰 글씨';$('close').onclick=()=>open(false);$('dim').onclick=()=>{open(false);rvClose();edClose()};
 tl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;open(false);setTimeout(()=>go(+b.dataset.i,true),250)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);rvClose();edClose()}if(document.body.classList.contains('rvopen')||document.body.classList.contains('edopen')||document.body.classList.contains('open'))return;if(e.key==='ArrowRight')go(act+1,true);if(e.key==='ArrowLeft')go(act-1,true)});
 addEventListener('hashchange',()=>{const d=location.hash==='#day2'?1:0;if(d!==day)setDay(d)});
