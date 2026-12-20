@@ -121,15 +121,23 @@ body.route .rbar{display:grid}body.route .top{display:none}
 .rfrom button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .rfrom button:disabled{opacity:.35}
 body.big .rfrom span{font-size:16px}body.big .rfrom button{min-height:44px;font-size:17px}
-#rFollow{margin-left:auto;color:var(--blue);background:#eaf1ff}
-#rFollow.on{background:var(--blue);color:#fff}
+#rGo{margin-left:auto;background:var(--blue);color:#fff;padding:0 18px}
+#rGo.on{background:var(--ink)}
+#rGo[hidden]{display:none}
+
+.rpin{position:absolute;transform:translate(-50%,calc(-100% - 20px));white-space:nowrap;padding:5px 11px;border-radius:999px;font-weight:800;font-size:13px;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.rpin::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+.rpin.s{background:#16a34a}.rpin.e{background:var(--deep)}
+body.big .rpin{font-size:16px;padding:7px 13px}
+body.route .trip-line{display:none}
+body.route .mk:not(.keep){opacity:.35}
 .toast{position:fixed;z-index:30;left:50%;bottom:calc(env(safe-area-inset-bottom) + 140px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 </style>
 <div class="rbar" id="rbar" aria-live="polite">
   <div class="rtop"><div class="rinfo"><b id="rTime">경로 찾는 중…</b><span id="rFrom"></span></div><button class="rx" id="rClose" aria-label="길찾기 닫기">✕</button></div>
   <div class="rfrom"><span>출발</span><button data-f="me" aria-pressed="true">내 위치</button><button data-f="prev" aria-pressed="false" id="fPrev">이전 장소</button></div>
-  <div class="rmode"><button data-m="foot" aria-pressed="true">걸어서</button><button data-m="car" aria-pressed="false">차로</button><button id="rFollow">내 위치 따라가기</button></div>
+  <div class="rmode"><button data-m="foot" aria-pressed="true">걸어서</button><button data-m="car" aria-pressed="false">차로</button><button id="rGo">안내 시작</button></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -289,7 +297,7 @@ function popHtml(s,i,full){const g=grpOf(s),rv=revs(s)[0];
 function draw(fit){
   const S=D[day];if(layer)layer.remove();layer=L.layerGroup().addTo(map);
   for(let i=1;i<S.length;i++){const tx=S[i].m==='taxi';
-    L.polyline([[S[i-1].la,S[i-1].lo],[S[i].la,S[i].lo]],{color:tx?'#0b3a5a':'#ff6f59',weight:3,opacity:.55,dashArray:tx?'2 8':null,lineCap:'round'}).addTo(layer)}
+    L.polyline([[S[i-1].la,S[i-1].lo],[S[i].la,S[i].lo]],{color:tx?'#0b3a5a':'#ff6f59',weight:3,opacity:.55,dashArray:tx?'2 8':null,lineCap:'round',className:'trip-line'}).addTo(layer)}
   const z=big?40:32;
   marks=S.map((s,i)=>{const m=L.marker([s.la,s.lo],{icon:L.divIcon({className:'',html:`<div class="mk">${i+1}</div>`,iconSize:[z,z],iconAnchor:[z/2,z/2]}),zIndexOffset:i}).addTo(layer);
     m.on('click',()=>go(i,true));return m});
@@ -343,26 +351,38 @@ function setBig(v){big=v;document.body.classList.toggle('big',v);$('bigBtn').set
 $('bigBtn').onclick=()=>setBig(!big);$('bigBtn').setAttribute('aria-pressed',big);
 
 /* 내 위치 + 길찾기 */
-const toastEl=$('toast');let tT;function toast(x){toastEl.textContent=x;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),2600)}
-let me=null,meMk=null,meAcc=null,watchId=null,follow=false,wantCenter=false,rt=null,rLayer=null;
+const toastEl=$('toast');let tT;function toast(x){toastEl.textContent=x;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),2800)}
+let me=null,meMk=null,meAcc=null,watchId=null,wantCenter=false,rt=null,rLayer=null,navOn=false,lastRoute=0;
 const locBtn=$('locBtn');
 function flyAt(ll){const z=Math.max(map.getZoom(),16),p=map.project(ll,z).add([0,(botH()-topH())/2]);map.flyTo(map.unproject(p,z),z,{duration:.6})}
-function onPos(p){const ll=[p.coords.latitude,p.coords.longitude],acc=p.coords.accuracy;me={la:ll[0],lo:ll[1]};
+function navView(ll){const z=Math.max(map.getZoom(),17),p=map.project(ll,z).add([0,(botH()-$('rbar').getBoundingClientRect().bottom)/2]);map.setView(map.unproject(p,z),z,{animate:true})}
+function onPos(p){const ll=[p.coords.latitude,p.coords.longitude],acc=p.coords.accuracy;me={la:ll[0],lo:ll[1]};sv('mukho-loc',true);
   if(!meMk){meAcc=L.circle(ll,{radius:acc,color:'#1e6bff',weight:1,fillColor:'#1e6bff',fillOpacity:.12,interactive:false}).addTo(map);
-    meMk=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:2000,interactive:false}).addTo(map)}
+    meMk=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:3000,interactive:false}).addTo(map)}
   else{meMk.setLatLng(ll);meAcc.setLatLng(ll).setRadius(acc)}
   locBtn.classList.add('on');
-  if(wantCenter){wantCenter=false;map.closePopup();flyAt(ll)}else if(follow)map.panTo(ll);
-  if(rt&&rt.fromMe&&rt.last&&map.distance(ll,rt.last)>60)routeTo(rt.i,rt.mode,true,'me')}
-function onErr(e){locBtn.classList.remove('on');if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;
-  toast(e.code===1?'위치 권한을 허용해야 내 위치를 볼 수 있어요':'내 위치를 찾지 못했어요')}
+  if(wantCenter){wantCenter=false;map.closePopup();flyAt(ll)}
+  if(navOn&&rt){const to=D[day][rt.i];
+    if(to&&map.distance(ll,[to.la,to.lo])<35){toast('목적지에 도착했어요!');setNav(false);return}
+    navView(ll);
+    if(rt.last&&map.distance(ll,rt.last)>25&&Date.now()-lastRoute>8000)routeTo(rt.i,rt.mode,true,'me')}}
+function onErr(e){if(e.code===1){locBtn.classList.remove('on');sv('mukho-loc',false);if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;toast('위치 권한을 허용해야 내 위치를 볼 수 있어요')}}
 function startLoc(center){if(!navigator.geolocation){toast('이 브라우저는 위치를 지원하지 않아요');return}
-  wantCenter=center;if(watchId===null)watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
+  wantCenter=center;if(watchId===null)watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
   else if(center&&me){wantCenter=false;map.closePopup();flyAt([me.la,me.lo])}}
 locBtn.onclick=()=>startLoc(true);
+/* 한 번 허용했으면 열 때마다 내 위치 계속 표시 */
+(async()=>{let ok=ld('mukho-loc',false);try{const q=await navigator.permissions.query({name:'geolocation'});if(q.state==='granted')ok=true;if(q.state==='denied')ok=false}catch(e){}if(ok)startLoc(false)})();
 const waitMe=()=>new Promise(r=>{if(me)return r(me);let n=0;const k=setInterval(()=>{if(me||++n>16){clearInterval(k);r(me)}},500)});
 const fmtT=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+'분':Math.floor(m/60)+'시간 '+(m%60)+'분'};
 const fmtD=d=>d<1000?Math.round(d/10)*10+'m':(d/1000).toFixed(1)+'km';
+const pin=(ll,txt,cls)=>L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="rpin ${cls}">${txt}</div>`,iconSize:[0,0],iconAnchor:[0,0]}),zIndexOffset:2500,interactive:false});
+function keepMarks(ids){marks.forEach((m,k)=>{const el=m.getElement();if(el)el.firstChild.classList.toggle('keep',ids.includes(k))})}
+function setNav(v){navOn=v;document.body.classList.toggle('nav',v);$('rGo').textContent=v?'안내 멈추기':'안내 시작';$('rGo').classList.toggle('on',v);
+  if(v&&me)navView([me.la,me.lo]);if(rt)showInfo()}
+function showInfo(){if(!rt||!rt.r)return;const to=D[day][rt.i];
+  $('rTime').textContent=(navOn?'남은 길 ':(rt.mode==='car'?'차로 ':'걸어서 '))+fmtT(rt.r.duration)+' · '+fmtD(rt.r.distance);
+  $('rFrom').textContent=navOn?'안내 중 → '+to.n:rt.fromName+' → '+to.n}
 async function routeTo(i,mode,quiet,fsel){
   const S=D[day],to=S[i];if(!to)return;
   if(!quiet){map.closePopup();document.body.classList.add('route');$('rTime').textContent='경로 찾는 중…';$('rFrom').textContent=''}
@@ -372,25 +392,34 @@ async function routeTo(i,mode,quiet,fsel){
   document.querySelectorAll('.rfrom [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===fsel));
   let from,fromName,fromMe=false;
   if(fsel==='me'){startLoc(false);const pos=await waitMe();
-    if(!pos){rt={i,mode,fsel};$('rTime').textContent='내 위치를 찾지 못했어요';$('rFrom').textContent=i>0?'위치 권한을 허용하거나, 출발을 "이전 장소"로 바꿔보세요':'위치 권한을 허용해 주세요';if(rLayer){rLayer.remove();rLayer=null}return}
+    if(!pos){rt={i,mode,fsel};setNav(false);$('rTime').textContent='내 위치를 찾지 못했어요';$('rFrom').textContent=i>0?'위치 권한을 허용하거나, 출발을 "이전 장소"로 바꿔보세요':'위치 권한을 허용해 주세요';if(rLayer){rLayer.remove();rLayer=null}return}
     from=pos;fromName='내 위치';fromMe=true}
-  else{from=S[i-1];fromName=(i)+'번 '+S[i-1].n}
+  else{from=S[i-1];fromName=i+'번 '+S[i-1].n}
   if(!mode)mode=map.distance([from.la,from.lo],[to.la,to.lo])>2500?'car':'foot';
   document.querySelectorAll('.rmode [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
-  rt={i,mode,fsel,fromMe,last:fromMe?[from.la,from.lo]:null};
+  $('rGo').hidden=!fromMe;
+  lastRoute=Date.now();
   const prof=mode==='car'?['routed-car','driving']:['routed-foot','foot'];
   try{const j=await (await fetch(`https://routing.openstreetmap.de/${prof[0]}/route/v1/${prof[1]}/${from.lo},${from.la};${to.lo},${to.la}?overview=full&geometries=geojson`)).json();
     if(!j.routes||!j.routes[0])throw 0;const r=j.routes[0],line=r.geometry.coordinates.map(c=>[c[1],c[0]]);
+    rt={i,mode,fsel,fromMe,fromName,r,last:fromMe?[from.la,from.lo]:null};
     if(rLayer)rLayer.remove();
-    rLayer=L.layerGroup([L.polyline(line,{color:'#fff',weight:10,opacity:.9}),L.polyline(line,{color:'#1e6bff',weight:6,opacity:.95,lineCap:'round'})]).addTo(map);
-    $('rTime').textContent=(mode==='car'?'차로 ':'걸어서 ')+fmtT(r.duration)+' · '+fmtD(r.distance);$('rFrom').textContent=fromName+' → '+to.n;
-    if(!quiet&&!follow)map.fitBounds(L.latLngBounds(line),{paddingTopLeft:[30,$('rbar').getBoundingClientRect().bottom+20],paddingBottomRight:[30,botH()+20],maxZoom:17});
+    const st=[from.la,from.lo];
+    rLayer=L.layerGroup([
+      L.polyline(line,{color:'#fff',weight:11,opacity:.95}),L.polyline(line,{color:'#1e6bff',weight:7,opacity:.95,lineCap:'round'}),
+      L.polyline([st,line[0]],{color:'#1e6bff',weight:3,dashArray:'2 6',opacity:.8}),L.polyline([line[line.length-1],[to.la,to.lo]],{color:'#1e6bff',weight:3,dashArray:'2 6',opacity:.8}),
+      ...(fromMe?[]:[L.circleMarker(st,{radius:9,color:'#fff',weight:3,fillColor:'#16a34a',fillOpacity:1})]),
+      pin(st,'출발','s'),pin([to.la,to.lo],'도착','e')]).addTo(map);
+    keepMarks(fromMe?[i]:[i,i-1]);
+    showInfo();
+    if(fromMe&&!quiet)setNav(true);
+    else if(!quiet)map.fitBounds(L.latLngBounds(line.concat([st,[to.la,to.lo]])),{paddingTopLeft:[40,$('rbar').getBoundingClientRect().bottom+50],paddingBottomRight:[40,botH()+30],maxZoom:17});
   }catch(e){$('rTime').textContent='경로를 찾지 못했어요';$('rFrom').textContent='잠시 뒤 다시 눌러주세요'}}
-function routeOff(){document.body.classList.remove('route');rt=null;follow=false;$('rFollow').classList.remove('on');if(rLayer){rLayer.remove();rLayer=null}}
+function routeOff(){document.body.classList.remove('route');setNav(false);rt=null;if(rLayer){rLayer.remove();rLayer=null}keepMarks([])}
 $('rClose').onclick=()=>{routeOff();mark(true)};
 document.querySelector('.rmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&rt)routeTo(rt.i,b.dataset.m,false,rt.fsel)});
-document.querySelector('.rfrom').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b&&!b.disabled&&rt)routeTo(rt.i,null,false,b.dataset.f)});
-$('rFollow').onclick=()=>{follow=!follow;$('rFollow').classList.toggle('on',follow);if(follow)startLoc(true)};
+document.querySelector('.rfrom').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b&&!b.disabled&&rt){if(b.dataset.f==='prev')setNav(false);routeTo(rt.i,null,false,b.dataset.f)}});
+$('rGo').onclick=()=>{if(!rt)return;if(navOn){setNav(false);if(rLayer)map.fitBounds(rLayer.getLayers()[0].getBounds(),{paddingTopLeft:[40,$('rbar').getBoundingClientRect().bottom+50],paddingBottomRight:[40,botH()+30],maxZoom:17})}else setNav(true)};
 
 setDay(location.hash==='#day2'?1:0);
 setTimeout(()=>{map.invalidateSize();draw(true);mark(false)},300);
