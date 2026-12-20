@@ -115,12 +115,22 @@ body.route .rbar{display:grid}body.route .top{display:none}
 .rmode{display:flex;gap:6px;flex-wrap:wrap}
 .rmode button{min-height:38px;padding:0 14px;border-radius:999px;background:var(--soft);font-weight:700;font-size:14px}
 .rmode button[aria-pressed=true]{background:var(--blue);color:#fff}
-.rfrom{display:flex;gap:6px;align-items:center;background:var(--soft);border-radius:999px;padding:4px;width:max-content;max-width:100%}
-.rfrom span{font-size:13px;font-weight:700;color:var(--mute);padding:0 6px 0 8px}
-.rfrom button{min-height:34px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;color:var(--mute)}
-.rfrom button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-.rfrom button:disabled{opacity:.35}
-body.big .rfrom span{font-size:16px}body.big .rfrom button{min-height:44px;font-size:17px}
+.rpts{position:relative;display:grid;gap:8px}
+.rpts::before{content:"";position:absolute;left:5px;top:22px;bottom:16px;border-left:2px dotted #c9d2dc}
+.rpt{display:grid;grid-template-columns:12px 34px 1fr;align-items:center;gap:8px;min-height:40px}
+.rdot{width:12px;height:12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px currentColor;background:currentColor;position:relative;z-index:1}
+.rdot.s{color:#16a34a}.rdot.e{color:var(--deep)}
+.rpt small{font-size:13px;font-weight:800;color:var(--mute)}
+.rpt b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rfrom{display:flex;gap:6px;min-width:0}
+.rfrom button{display:flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;border-radius:12px;border:1.5px solid #dde3ea;background:#fff;font-weight:700;font-size:14px;color:var(--ink);min-width:0;flex:0 1 auto}
+.rfrom button em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rfrom button svg{width:16px;height:16px;flex:none}
+.rfrom button[aria-pressed=true]{border-color:#16a34a;background:#ecfdf3;color:#15803d}
+.rfrom button[hidden]{display:none}
+.rinfo span:empty{display:none}
+body.big .rpt small{font-size:16px}body.big .rpt b{font-size:19px}body.big .rfrom button{min-height:48px;font-size:17px}
+body.big .rpt{grid-template-columns:12px 42px 1fr}
 #rGo{margin-left:auto;background:var(--blue);color:#fff;padding:0 18px}
 #rGo.on{background:var(--ink)}
 #rGo[hidden]{display:none}
@@ -136,7 +146,10 @@ body.route .mk:not(.keep){opacity:.35}
 </style>
 <div class="rbar" id="rbar" aria-live="polite">
   <div class="rtop"><div class="rinfo"><b id="rTime">경로 찾는 중…</b><span id="rFrom"></span></div><button class="rx" id="rClose" aria-label="길찾기 닫기">✕</button></div>
-  <div class="rfrom"><span>출발</span><button data-f="me" aria-pressed="true">내 위치</button><button data-f="prev" aria-pressed="false" id="fPrev">이전 장소</button></div>
+  <div class="rpts">
+    <div class="rpt"><i class="rdot s"></i><small>출발</small><div class="rfrom"><button data-f="me" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><em>내 위치</em></button><button data-f="prev" aria-pressed="false" id="fPrev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><em id="fPrevName">이전 장소</em></button></div></div>
+    <div class="rpt"><i class="rdot e"></i><small>도착</small><b id="rTo"></b></div>
+  </div>
   <div class="rmode"><button data-m="foot" aria-pressed="true">걸어서</button><button data-m="car" aria-pressed="false">차로</button><button id="rGo">안내 시작</button></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -382,17 +395,19 @@ function setNav(v){navOn=v;document.body.classList.toggle('nav',v);$('rGo').text
   if(v&&me)navView([me.la,me.lo]);if(rt)showInfo()}
 function showInfo(){if(!rt||!rt.r)return;const to=D[day][rt.i];
   $('rTime').textContent=(navOn?'남은 길 ':(rt.mode==='car'?'차로 ':'걸어서 '))+fmtT(rt.r.duration)+' · '+fmtD(rt.r.distance);
-  $('rFrom').textContent=navOn?'안내 중 → '+to.n:rt.fromName+' → '+to.n}
+  $('rFrom').textContent=navOn?'안내 중이에요 · 내 위치를 따라가요':''}
+let curI=null,reqN=0;
 async function routeTo(i,mode,quiet,fsel){
-  const S=D[day],to=S[i];if(!to)return;
+  const S=D[day],to=S[i];if(!to)return;curI=i;const tok=++reqN;
+  $('rTo').textContent=to.n;
   if(!quiet){map.closePopup();document.body.classList.add('route');$('rTime').textContent='경로 찾는 중…';$('rFrom').textContent=''}
   if(!fsel)fsel=(rt&&rt.i===i&&rt.fsel)||'me';
+  $('fPrev').hidden=i===0;if(i>0)$('fPrevName').textContent=S[i-1].n;
   if(i===0&&fsel==='prev')fsel='me';
-  $('fPrev').disabled=i===0;
   document.querySelectorAll('.rfrom [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===fsel));
   let from,fromName,fromMe=false;
-  if(fsel==='me'){startLoc(false);const pos=await waitMe();
-    if(!pos){rt={i,mode,fsel};setNav(false);$('rTime').textContent='내 위치를 찾지 못했어요';$('rFrom').textContent=i>0?'위치 권한을 허용하거나, 출발을 "이전 장소"로 바꿔보세요':'위치 권한을 허용해 주세요';if(rLayer){rLayer.remove();rLayer=null}return}
+  if(fsel==='me'){startLoc(false);const pos=await waitMe();if(tok!==reqN)return;
+    if(!pos){rt={i,mode,fsel,fromName:'내 위치'};setNav(false);$('rTime').textContent='내 위치를 찾지 못했어요';$('rFrom').textContent=i>0?'위치 권한을 허용하거나, 출발을 "이전 장소"로 바꿔보세요':'위치 권한을 허용해 주세요';if(rLayer){rLayer.remove();rLayer=null}return}
     from=pos;fromName='내 위치';fromMe=true}
   else{from=S[i-1];fromName=i+'번 '+S[i-1].n}
   if(!mode)mode=map.distance([from.la,from.lo],[to.la,to.lo])>2500?'car':'foot';
@@ -401,7 +416,7 @@ async function routeTo(i,mode,quiet,fsel){
   lastRoute=Date.now();
   const prof=mode==='car'?['routed-car','driving']:['routed-foot','foot'];
   try{const j=await (await fetch(`https://routing.openstreetmap.de/${prof[0]}/route/v1/${prof[1]}/${from.lo},${from.la};${to.lo},${to.la}?overview=full&geometries=geojson`)).json();
-    if(!j.routes||!j.routes[0])throw 0;const r=j.routes[0],line=r.geometry.coordinates.map(c=>[c[1],c[0]]);
+    if(tok!==reqN)return;if(!j.routes||!j.routes[0])throw 0;const r=j.routes[0],line=r.geometry.coordinates.map(c=>[c[1],c[0]]);
     rt={i,mode,fsel,fromMe,fromName,r,last:fromMe?[from.la,from.lo]:null};
     if(rLayer)rLayer.remove();
     const st=[from.la,from.lo];
@@ -415,10 +430,10 @@ async function routeTo(i,mode,quiet,fsel){
     if(fromMe&&!quiet)setNav(true);
     else if(!quiet)map.fitBounds(L.latLngBounds(line.concat([st,[to.la,to.lo]])),{paddingTopLeft:[40,$('rbar').getBoundingClientRect().bottom+50],paddingBottomRight:[40,botH()+30],maxZoom:17});
   }catch(e){$('rTime').textContent='경로를 찾지 못했어요';$('rFrom').textContent='잠시 뒤 다시 눌러주세요'}}
-function routeOff(){document.body.classList.remove('route');setNav(false);rt=null;if(rLayer){rLayer.remove();rLayer=null}keepMarks([])}
+function routeOff(){curI=null;reqN++;document.body.classList.remove('route');setNav(false);rt=null;if(rLayer){rLayer.remove();rLayer=null}keepMarks([])}
 $('rClose').onclick=()=>{routeOff();mark(true)};
-document.querySelector('.rmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&rt)routeTo(rt.i,b.dataset.m,false,rt.fsel)});
-document.querySelector('.rfrom').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b&&!b.disabled&&rt){if(b.dataset.f==='prev')setNav(false);routeTo(rt.i,null,false,b.dataset.f)}});
+document.querySelector('.rmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&curI!==null)routeTo(curI,b.dataset.m,false,rt&&rt.i===curI?rt.fsel:null)});
+document.querySelector('.rfrom').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b&&!b.hidden&&curI!==null){if(b.dataset.f==='prev')setNav(false);document.querySelectorAll('.rfrom [data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(rt&&rt.i===curI)rt.fsel=b.dataset.f;routeTo(curI,null,false,b.dataset.f)}});
 $('rGo').onclick=()=>{if(!rt)return;if(navOn){setNav(false);if(rLayer)map.fitBounds(rLayer.getLayers()[0].getBounds(),{paddingTopLeft:[40,$('rbar').getBoundingClientRect().bottom+50],paddingBottomRight:[40,botH()+30],maxZoom:17})}else setNav(true)};
 
 setDay(location.hash==='#day2'?1:0);
